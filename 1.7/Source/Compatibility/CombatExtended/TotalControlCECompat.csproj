@@ -30,23 +30,20 @@
         <DefineConstants>TRACE</DefineConstants>
     </PropertyGroup>
 
-    <Choose>
-        <When Condition="Exists('$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll')">
-            <ItemGroup>
-                    <Reference Include="Assembly-CSharp">
-        <HintPath>../../../../../Assembly-CSharp.dll</HintPath>
-        <Private>False</Private>
-    </Reference>        <Reference Include="UnityStubs">
-        <HintPath>../../../../../UnityStubs.dll</HintPath>
-        <Private>False</Private>
-    </Reference>
+    <ItemGroup>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>../../../../../Assembly-CSharp.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityStubs">
+            <HintPath>../../../../../UnityStubs.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Waylith">
-        <HintPath>../../../../../Waylith.dll</HintPath>
-        <Private>False</Private>
-    </Reference>
-</ItemGroup>
-        </When>
-    </Choose>
+            <HintPath>../../../../../Waylith.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
 
     <!-- Reference to core FactionLoadout project -->
     <ItemGroup>
@@ -56,9 +53,9 @@
     </ItemGroup>
 
     <!-- Reference to Combat Extended assembly (Steam Workshop ID 2890901044) -->
-    <ItemGroup>
+    <ItemGroup Condition="Exists('$(ModPath)/2890901044/Assemblies/CombatExtended.dll')">
         <Reference Include="CombatExtended">
-            <HintPath>C:/Users/dexte/OneDrive/Desktop/Modding/SteamCMD/steamapps/workshop/content/294100/2890901044/Assemblies/CombatExtended.dll</HintPath>
+            <HintPath>$(ModPath)/2890901044/Assemblies/CombatExtended.dll</HintPath>
             <Private>False</Private>
         </Reference>
     </ItemGroup>

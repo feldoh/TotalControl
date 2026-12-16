@@ -50,11 +50,11 @@
             <Private>false</Private>
         </ProjectReference>
         <Reference Include="VanillaPsycastsExpanded">
-            <HintPath>C:/Users/dexte/OneDrive/Desktop/Modding/SteamCMD/steamapps/workshop/content/294100/2842502659/1.7/Assemblies/VanillaPsycastsExpanded.dll</HintPath>
+            <HintPath>$(ModPath)/2842502659/1.7/Assemblies/VanillaPsycastsExpanded.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="VFECore">
-            <HintPath>C:/Users/dexte/OneDrive/Desktop/Modding/SteamCMD/steamapps/workshop/content/294100/2023507013/1.7/Assemblies/VEF.dll</HintPath>
+            <HintPath>$(ModPath)/2023507013/1.7/Assemblies/VEF.dll</HintPath>
             <Private>False</Private>
         </Reference>
     </ItemGroup>

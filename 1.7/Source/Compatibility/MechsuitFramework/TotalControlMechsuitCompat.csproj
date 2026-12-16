@@ -50,7 +50,7 @@
             <Private>false</Private>
         </ProjectReference>
         <Reference Include="Exosuit">
-            <HintPath>C:/Users/dexte/OneDrive/Desktop/Modding/SteamCMD/steamapps/workshop/content/294100/3352894993/1.7/Assemblies/Exosuit.dll</HintPath>
+            <HintPath>$(ModPath)/3352894993/1.7/Assemblies/Exosuit.dll</HintPath>
             <Private>False</Private>
         </Reference>
     </ItemGroup>
