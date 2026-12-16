@@ -8,7 +8,8 @@
         <TargetFramework>net10.0</TargetFramework>
         <OutputPath>bin/packaging</OutputPath>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>`n    <GenerateDependencyFile>false</GenerateDependencyFile>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
         <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
         <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
         <NoWarn>CS2008</NoWarn>
@@ -41,32 +42,14 @@
             <Private>false</Private>
             <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
         </ProjectReference>
-        <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+    
+
 
     <!-- No source files - this project compiles nothing -->
     <ItemGroup>
         <Compile Remove="**" />
-        <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+    
+
 
     <Target Name="CleanRelease" AfterTargets="Clean">
         <RemoveDir Directories="$(ReleasePath)" Condition="Exists('$(ReleasePath)')" />
@@ -87,17 +70,8 @@
             <CommonFiles Include="../../../Common/**" />
             <ReleaseAssemblies Include="../../../1.*/Assemblies/*.dll;../../../Compatibilit*/**" Exclude="../../../1.*/Assemblies/0Harmony.dll" />
             <GitMeta Include="../../../.git*" />
-            <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+        
+
 
         <RemoveDir Directories="$(ReleasePath)" Condition="Exists('$(ReleasePath)')" />
         <MakeDir Directories="$(ReleasePath)" />
@@ -110,17 +84,8 @@
 
         <ItemGroup>
             <ReleaseFolder Include="$(ReleasePath)/**" />
-            <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+        
+
         <RemoveDir Condition="Exists('$(SteamModsPath)') And Exists('$(SteamModsPath)/$(AssemblyName)')" Directories="$(SteamModsPath)/$(AssemblyName)" ContinueOnError="true" />
         <Copy
             Condition="Exists('$(SteamModsPath)') And !Exists('$(SteamModsPath)/$(AssemblyName)')"
@@ -130,6 +95,3 @@
         />
     </Target>
 </Project>
-
-
-

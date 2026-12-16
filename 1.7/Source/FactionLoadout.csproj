@@ -6,7 +6,8 @@
         <RootNamespace>FactionLoadout</RootNamespace>
         <AssemblyName>FactionLoadout</AssemblyName>
         <OutputPath>../Assemblies/</OutputPath>
-        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>`n    <GenerateDependencyFile>false</GenerateDependencyFile>
+        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
         <RimworldPath Condition=" '$(RIMWORLD_PATH)' == '' ">../../../../</RimworldPath>
@@ -37,61 +38,14 @@
                     <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
                     <Private>False</Private>
                 </Reference>
-                <Reference Include="UnityEngine">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/UnityEngine.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                
-                <Reference Include="UnityEngine.InputModule">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/UnityEngine.InputModule.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                
-                <Reference Include="UnityEngine.UIModule">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/UnityEngine.UIModule.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="UnityEngine.UI">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/UnityEngine.UI.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="UnityEngine.UIElementsModule">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/UnityEngine.UIElementsModule.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                
-                <Reference Include="UnityEngine.InputLegacyModule">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/UnityEngine.InputLegacyModule.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+
         </When>
         <Otherwise>
             <ItemGroup>
                 <PackageReference Include="Krafs.Rimworld.Ref">
-                    <Version>1.6-*</Version>
+                    <Version>1.7-*</Version>
                 </PackageReference>
-                <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+
         </Otherwise>
     </Choose>
     <ItemGroup>
@@ -100,45 +54,18 @@
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <Publicize Include="Assembly-CSharp" />
-        <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+    
+
     <ItemGroup>
-        <PackageReference Include="Lib.Harmony" Version="2.2.2" />
+        <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
         <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
         <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
-        <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+    
+
     <ItemGroup>
         <Compile Remove="Compatibility/**" />
-        <Reference Include="UnityStubs">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Waylith">
-      <HintPath Condition="Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-      <HintPath Condition="!Exists(' + "'" + 'D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data' + "'" + ')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-</ItemGroup>
+    
+
     <Target Name="CleanAssemblies" AfterTargets="Clean">
         <RemoveDir Directories="$(OutputPath)" Condition="Exists('$(OutputPath)')" />
     </Target>
@@ -148,6 +75,3 @@
         <Exec Command="dotnet tool run csharpier -- format ." />
     </Target>
 </Project>
-
-
-
