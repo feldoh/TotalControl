@@ -74,4 +74,19 @@
         <Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
         <Exec Command="dotnet tool run csharpier -- format ." />
     </Target>
+
+    <ItemGroup></ItemGroup>
+    <ItemGroup>
+        <Reference Include="UnityStubs">
+            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
+            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Waylith">
+            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
+            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+
 </Project>
