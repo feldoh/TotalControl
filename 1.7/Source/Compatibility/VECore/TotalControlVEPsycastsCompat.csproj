@@ -1,5 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
-
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <RootNamespace>TotalControlVEPsycastsCompat</RootNamespace>
@@ -8,7 +6,6 @@
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
         <LangVersion>preview</LangVersion>
-        <PackageId>TotalControlVEPsycastsCompat</PackageId>
 
         <RimworldPath Condition=" '$(RIMWORLD_PATH)' == '' ">../../../../../../</RimworldPath>
         <RimworldPath Condition=" '$(RIMWORLD_PATH)' != '' ">$(RIMWORLD_PATH)</RimworldPath>
@@ -17,32 +14,19 @@
         <ModPath Condition=" '$(STEAM_MODS_PATH)' == '' AND !Exists('$(RimworldPath)/../../workshop/content/294100')">$(RimworldPath)/Mods</ModPath>
         <ModPath Condition=" '$(STEAM_MODS_PATH)' != '' ">$(STEAM_MODS_PATH)/294100</ModPath>
     </PropertyGroup>
-
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <DebugSymbols>true</DebugSymbols>
         <DebugType>portable</DebugType>
         <Optimize>false</Optimize>
-        <OutputPath>$11.7/Assemblies</OutputPath>
+        <OutputPath>../../../../Compatibility/VEPsycasts/1.7/Assemblies</OutputPath>
         <DefineConstants>DEBUG;TRACE</DefineConstants>
-        <ErrorReport>prompt</ErrorReport>
-        <WarningLevel>4</WarningLevel>
     </PropertyGroup>
-
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
-        <OutputPath>$11.7/Assemblies</OutputPath>
+        <OutputPath>../../../../Compatibility/VEPsycasts/1.7/Assemblies</OutputPath>
         <DefineConstants>TRACE</DefineConstants>
-        <ErrorReport>prompt</ErrorReport>
-        <WarningLevel>4</WarningLevel>
     </PropertyGroup>
-
-    <ItemGroup>
-        <Reference Include="System" />
-        <Reference Include="System.Core" />
-        <Reference Include="System.Xml" />
-
-
     <Choose>
         <When Condition="Exists('$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll')">
             <ItemGroup>
@@ -50,45 +34,34 @@
                     <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
                     <Private>False</Private>
                 </Reference>
-
+                <Reference Include="UnityStubs">
+                    <HintPath>../../../../../UnityStubs.dll</HintPath>
+                    <Private>False</Private>
+                </Reference>
+                <Reference Include="Waylith">
+                    <HintPath>../../../../../Waylith.dll</HintPath>
+                    <Private>False</Private>
+                </Reference>
+            </ItemGroup>
         </When>
     </Choose>
-
     <ItemGroup>
+        <ProjectReference Include="../../FactionLoadout.csproj">
+            <Private>false</Private>
+        </ProjectReference>
         <Reference Include="VanillaPsycastsExpanded">
-            <HintPath>$(ModPath)/2842502659/1.6/Assemblies/VanillaPsycastsExpanded.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-        <Reference Include="VFECore">
-            <HintPath>$(ModPath)/2023507013/1.6/Assemblies/VEF.dll</HintPath>
-            <Private>false</Private>
-        </Reference>
-
-
-    <!-- The below condition will check if you've defined a reference called "Assembly-CSharp" and if that reference exists on disk.
-        If that reference does not exist, it will add Krafs Rimworld Ref to the project. If it does exist, Krafs won't be added
-        as a reference. This basically means that Krafs is treated as a fallback if Assembly-CSharp is not found -->
-    <ItemGroup Condition="'@(Reference->WithMetadataValue('Identity', 'Assembly-CSharp')->Metadata('HintPath')->Exists())' == ''">
-        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*" />
-
-    <ItemGroup>
-        <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" /> />
-
-
-    <ItemGroup></ItemGroup>
-    <ItemGroup>
-        <Reference Include="UnityStubs">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
+            <HintPath>C:/Users/dexte/OneDrive/Desktop/Modding/SteamCMD/steamapps/workshop/content/294100/2842502659/1.7/Assemblies/VanillaPsycastsExpanded.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Waylith">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
+        <Reference Include="VFECore">
+            <HintPath>C:/Users/dexte/OneDrive/Desktop/Modding/SteamCMD/steamapps/workshop/content/294100/2023507013/1.7/Assemblies/VEF.dll</HintPath>
             <Private>False</Private>
         </Reference>
     </ItemGroup>
-
+    <ItemGroup Condition="'@(Reference->WithMetadataValue('Identity', 'Assembly-CSharp')->Metadata('HintPath')->Exists())' == ''">
+        <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
+    </ItemGroup>
 </Project>
-
-

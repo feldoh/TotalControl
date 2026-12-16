@@ -6,7 +6,7 @@
         <RootNamespace>FactionLoadout</RootNamespace>
         <AssemblyName>FactionLoadout</AssemblyName>
         <OutputPath>../Assemblies/</OutputPath>
-        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
         <GenerateDependencyFile>false</GenerateDependencyFile>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
@@ -38,34 +38,44 @@
                     <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
                     <Private>False</Private>
                 </Reference>
-
+            </ItemGroup>
         </When>
         <Otherwise>
             <ItemGroup>
                 <PackageReference Include="Krafs.Rimworld.Ref">
                     <Version>1.7-*</Version>
                 </PackageReference>
-
+            </ItemGroup>
         </Otherwise>
     </Choose>
+    <ItemGroup>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>../../../../../Assembly-CSharp.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityStubs">
+            <HintPath>../../../../../UnityStubs.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Waylith">
+            <HintPath>../../../../../Waylith.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Krafs.Publicizer" Version="2.2.1">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <Publicize Include="Assembly-CSharp" />
-    
-
+    </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
-        <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
         <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
-    
-
+    </ItemGroup>
     <ItemGroup>
         <Compile Remove="Compatibility/**" />
-    
-
+    </ItemGroup>
     <Target Name="CleanAssemblies" AfterTargets="Clean">
         <RemoveDir Directories="$(OutputPath)" Condition="Exists('$(OutputPath)')" />
     </Target>
@@ -74,19 +84,4 @@
         <Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
         <Exec Command="dotnet tool run csharpier -- format ." />
     </Target>
-
-    <ItemGroup></ItemGroup>
-    <ItemGroup>
-        <Reference Include="UnityStubs">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Waylith">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-    </ItemGroup>
-
 </Project>

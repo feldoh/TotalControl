@@ -14,7 +14,6 @@
         <ModPath Condition=" '$(STEAM_MODS_PATH)' == '' AND !Exists('$(RimworldPath)/../../workshop/content/294100')">$(RimworldPath)/Mods</ModPath>
         <ModPath Condition=" '$(STEAM_MODS_PATH)' != '' ">$(STEAM_MODS_PATH)/294100</ModPath>
     </PropertyGroup>
-
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <DebugSymbols>true</DebugSymbols>
         <DebugType>portable</DebugType>
@@ -22,17 +21,12 @@
         <OutputPath>../../../../Compatibility/GiddyUp/1.7/Assemblies</OutputPath>
         <DefineConstants>DEBUG;TRACE</DefineConstants>
     </PropertyGroup>
-
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
         <DebugType>none</DebugType>
         <Optimize>true</Optimize>
         <OutputPath>../../../../Compatibility/GiddyUp/1.7/Assemblies</OutputPath>
         <DefineConstants>TRACE</DefineConstants>
     </PropertyGroup>
-
-    <ItemGroup>
-
-
     <Choose>
         <When Condition="Exists('$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll')">
             <ItemGroup>
@@ -40,42 +34,26 @@
                     <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
                     <Private>False</Private>
                 </Reference>
-            
-
+                <Reference Include="UnityStubs">
+                    <HintPath>../../../../../UnityStubs.dll</HintPath>
+                    <Private>False</Private>
+                </Reference>
+                <Reference Include="Waylith">
+                    <HintPath>../../../../../Waylith.dll</HintPath>
+                    <Private>False</Private>
+                </Reference>
+            </ItemGroup>
         </When>
     </Choose>
-
-    <!-- Reference to core FactionLoadout project -->
     <ItemGroup>
         <ProjectReference Include="../../FactionLoadout.csproj">
             <Private>false</Private>
         </ProjectReference>
-    
-
-
-    <!-- Krafs fallback for RimWorld references -->
+    </ItemGroup>
     <ItemGroup Condition="'@(Reference->WithMetadataValue('Identity', 'Assembly-CSharp')->Metadata('HintPath')->Exists())' == ''">
         <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*" />
-    
-
-
+    </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
-    
-
-
-    <ItemGroup></ItemGroup>
-    <ItemGroup>
-        <Reference Include="UnityStubs">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/UnityStubs.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Waylith">
-            <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Waylith.dll</HintPath>
-            <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../../../RimWorldWin64_Data/Waylith.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
     </ItemGroup>
-
 </Project>
