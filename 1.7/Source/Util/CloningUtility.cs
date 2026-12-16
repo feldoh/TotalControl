@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using RimWorld;
@@ -51,7 +52,24 @@ namespace FactionLoadout.Util
             if (current == null)
                 return null;
 
-            var created = Activator.CreateInstance(typeof(List<>).MakeGenericType(info.FieldType.GetGenericArguments()[0]), current);
+            var elementType = info.FieldType.GetGenericArguments()[0];
+            var created = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(elementType));
+
+            foreach (var item in (IList)current)
+            {
+                if (item == null)
+                    created.Add(null);
+                else if (elementType == typeof(ThingFilter))
+                {
+                    var tf = new ThingFilter();
+                    tf.CopyAllowancesFrom((ThingFilter)item);
+                    created.Add(tf);
+                }
+                else if (elementType.IsSubclassOf(typeof(Def)))
+                    created.Add(item); // Defs are shared singletons
+                else
+                    created.Add(item); // Other mutable objects shared (limited options)
+            }
             return created;
         }
 
@@ -73,9 +91,7 @@ namespace FactionLoadout.Util
 
             var created = new List<PawnKindDef>();
             foreach (var item in list)
-            {
                 created.Add(MakeReplacement(item));
-            }
             return created;
         }
 
@@ -113,9 +129,7 @@ namespace FactionLoadout.Util
                     return null;
                 var list = new List<PawnGenOption>(value.Count);
                 foreach (var item in value)
-                {
                     list.Add(CloneOption(item));
-                }
 
                 return list;
             }
@@ -175,7 +189,33 @@ namespace FactionLoadout.Util
                 return null;
 
             string name = info.Name;
-            return customFac.TryGetValue(name, out Func<FactionDef, FieldInfo, object> found) ? found?.Invoke(def, info) : info.GetValue(def);
+            return customFac.TryGetValue(name, out Func<FactionDef, FieldInfo, object> found) ? found?.Invoke(def, info) : CloneFieldValue(def, info);
+        }
+
+        private static object CloneFieldValue(FactionDef def, FieldInfo info)
+        {
+            var value = info.GetValue(def);
+            if (value == null)
+                return null;
+
+            // Deep-clone mutable types that aren't handled by custom patches
+            if (info.FieldType == typeof(XenotypeSet))
+                return CloneXenotypeSet((XenotypeSet)value);
+            if (info.FieldType == typeof(FactionDef))
+                return Clone((FactionDef)value);
+
+            return value;
+        }
+
+        private static XenotypeSet CloneXenotypeSet(XenotypeSet set)
+        {
+            if (set == null)
+                return null;
+
+            var clone = new XenotypeSet();
+            foreach (var field in set.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+                field.SetValue(clone, field.GetValue(set));
+            return clone;
         }
 
         public static PawnKindDef Clone(PawnKindDef def)
@@ -207,7 +247,17 @@ namespace FactionLoadout.Util
                 return CloneList(def, info);
             }
 
-            return info.GetValue(def);
+            // Deep-clone mutable types that aren't handled by custom patches
+            var value = info.GetValue(def);
+            if (value == null)
+                return null;
+
+            if (info.FieldType == typeof(XenotypeSet))
+                return CloneXenotypeSet((XenotypeSet)value);
+            if (info.FieldType == typeof(FactionDef))
+                return Clone((FactionDef)value);
+
+            return value;
         }
     }
 }
