@@ -46,9 +46,15 @@ public static class ReplaceUtils
             {
                 PawnInventoryOption vanilla = maybe.ConvertToVanilla();
                 if (vanilla.subOptionsTakeAll != null)
+                {
+                    inv.subOptionsTakeAll ??= new List<PawnInventoryOption>();
                     inv.subOptionsTakeAll.AddRange(vanilla.subOptionsTakeAll);
+                }
                 if (vanilla.subOptionsChooseOne != null)
+                {
+                    inv.subOptionsChooseOne ??= new List<PawnInventoryOption>();
                     inv.subOptionsChooseOne.AddRange(vanilla.subOptionsChooseOne);
+                }
             }
         }
         else

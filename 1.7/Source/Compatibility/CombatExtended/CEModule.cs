@@ -289,6 +289,7 @@ public class CEModule : ITotalControlModule
         CEData data = GetData(source);
         if (data == null)
         {
+            dataStore.Remove(dest);
             return;
         }
 

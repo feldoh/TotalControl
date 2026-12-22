@@ -109,15 +109,15 @@ public static class ValueDrawSupport
         if (active)
         {
             current ??= defaultRange;
-            int value = (int)current.Value.min;
+            float value = current.Value.min;
             Rect left = rect;
             left.width = 220;
-            Widgets.IntEntry(left, ref value, ref buffer);
+            Widgets.TextFieldNumeric(left, ref value, ref buffer);
             current = new FloatRange(value, current.Value.max);
 
-            value = (int)current.Value.max;
+            value = current.Value.max;
             Rect right = new(rect.xMax - 220, rect.y, 220, rect.height);
-            Widgets.IntEntry(right, ref value, ref buffer2);
+            Widgets.TextFieldNumeric(right, ref value, ref buffer2);
             current = new FloatRange(current.Value.min, value);
 
             string txt = $"{current.Value.TrueMin:F0} to {current.Value.TrueMax:F0}";

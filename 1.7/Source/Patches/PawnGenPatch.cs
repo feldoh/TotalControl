@@ -78,7 +78,7 @@ public static class PawnGenPatchCore
                 if (forcedGene.GeneDef == null || !Rand.Chance(forcedGene.chance))
                     continue;
 
-                Gene newGene = geneTracker.AddGene(forcedGene.GeneDef, xenogene: false);
+                Gene newGene = geneTracker.AddGene(forcedGene.GeneDef, xenogene: forcedGene.xenogene);
                 if (forcedGene.forceActive && newGene != null)
                 {
                     newGene.OverrideBy(null);

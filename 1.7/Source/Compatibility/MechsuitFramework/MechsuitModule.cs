@@ -52,7 +52,10 @@ public class MechsuitModule : ITotalControlModule
     {
         MechsuitData data = GetData(source);
         if (data == null)
+        {
+            dataStore.Remove(dest);
             return;
+        }
 
         dataStore[dest] = new MechsuitData { StructurePointRange = data.StructurePointRange };
     }

@@ -53,6 +53,10 @@ public static class VFEAncientsReflectionModule
         {
             ancientsExtension = AccessTools.CreateInstance(VfeAncientsExtensionType.Value) as DefModExtension;
             def.modExtensions.Add(ancientsExtension);
+            // Refresh the cache: FindVEAncientsExtension cached the initial null for
+            // this def, so a following specific edit would add a duplicate extension.
+            _lastDef = def;
+            _lastExtension = ancientsExtension;
         }
 
         if (edit.NumVFEAncientsSuperPowers != null)

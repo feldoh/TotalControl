@@ -31,16 +31,16 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Reference Include="Assembly-CSharp">
-            <HintPath>../../../../../Assembly-CSharp.dll</HintPath>
+        <Reference Include="Assembly-CSharp" Condition="Exists('$(RimworldPath)/Assembly-CSharp.dll')">
+            <HintPath>$(RimworldPath)/Assembly-CSharp.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="UnityStubs">
-            <HintPath>../../../../../UnityStubs.dll</HintPath>
+        <Reference Include="UnityStubs" Condition="Exists('$(RimworldPath)/UnityStubs.dll')">
+            <HintPath>$(RimworldPath)/UnityStubs.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Waylith">
-            <HintPath>../../../../../Waylith.dll</HintPath>
+        <Reference Include="Waylith" Condition="Exists('$(RimworldPath)/Waylith.dll')">
+            <HintPath>$(RimworldPath)/Waylith.dll</HintPath>
             <Private>False</Private>
         </Reference>
     </ItemGroup>
@@ -61,7 +61,7 @@
     </ItemGroup>
 
     <!-- Krafs fallback for RimWorld references -->
-    <ItemGroup Condition="'@(Reference->WithMetadataValue('Identity', 'Assembly-CSharp')->Metadata('HintPath')->Exists())' == ''">
+    <ItemGroup Condition="!Exists('$(RimworldPath)/Assembly-CSharp.dll')">
         <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*" />
     </ItemGroup>
 

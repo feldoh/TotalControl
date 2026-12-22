@@ -27,40 +27,27 @@
         <DebugSymbols>false</DebugSymbols>
         <Optimize>true</Optimize>
     </PropertyGroup>
-    <Choose>
-        <When Condition="Exists('$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp-firstpass.dll')">
-            <ItemGroup>
-                <Reference Include="Assembly-CSharp-firstpass">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp-firstpass.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-                <Reference Include="Assembly-CSharp">
-                    <HintPath>$(RimworldPath)/RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
-                    <Private>False</Private>
-                </Reference>
-            </ItemGroup>
-        </When>
-        <Otherwise>
-            <ItemGroup>
-                <PackageReference Include="Krafs.Rimworld.Ref">
-                    <Version>1.7-*</Version>
-                </PackageReference>
-            </ItemGroup>
-        </Otherwise>
-    </Choose>
+    <!-- RimWorld 1.7 ships its reference DLLs flat in the install root (no
+         RimWorldWin64_Data/Managed). Reference them relative to RimworldPath
+         when present (PawnStorages 1.7 pattern), else fall back to Krafs. -->
     <ItemGroup>
-        <Reference Include="Assembly-CSharp">
-            <HintPath>../../../../../Assembly-CSharp.dll</HintPath>
+        <Reference Include="Assembly-CSharp" Condition="Exists('$(RimworldPath)/Assembly-CSharp.dll')">
+            <HintPath>$(RimworldPath)/Assembly-CSharp.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="UnityStubs">
-            <HintPath>../../../../../UnityStubs.dll</HintPath>
+        <Reference Include="UnityStubs" Condition="Exists('$(RimworldPath)/UnityStubs.dll')">
+            <HintPath>$(RimworldPath)/UnityStubs.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Waylith">
-            <HintPath>../../../../../Waylith.dll</HintPath>
+        <Reference Include="Waylith" Condition="Exists('$(RimworldPath)/Waylith.dll')">
+            <HintPath>$(RimworldPath)/Waylith.dll</HintPath>
             <Private>False</Private>
         </Reference>
+    </ItemGroup>
+    <ItemGroup Condition="!Exists('$(RimworldPath)/Assembly-CSharp.dll')">
+        <PackageReference Include="Krafs.Rimworld.Ref">
+            <Version>1.7-*</Version>
+        </PackageReference>
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Krafs.Publicizer" Version="2.2.1">

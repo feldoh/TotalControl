@@ -48,7 +48,20 @@ public static class OverrideDrawSupport
             Rect pasteRect = new(rect.x + toggleW + 2, rect.y, pasteW - 2, 32);
             if (Widgets.ButtonText(pasteRect, "▼"))
             {
-                field = pasteGet(PawnKindClipboard.Clipboard.Clone);
+                var pasted = pasteGet(PawnKindClipboard.Clipboard.Clone);
+                if (pasted is IList pasteList)
+                {
+                    // Deep-copy the list (and IDeepCopyable elements) so pasting into
+                    // multiple pawnkinds doesn't share the clipboard's list objects.
+                    field = (T)DeepCopy.Value(pasteList, pasteList.GetType());
+                }
+                else
+                {
+                    field = pasted;
+                }
+                // The pasted value may be null (disabled override): recompute active
+                // so the drawer below doesn't run against a null field this event.
+                active = field != null;
                 resetBuffers();
             }
             TooltipHandler.TipRegion(pasteRect, "FactionLoadout_PasteFromClipboard".Translate(PawnKindClipboard.Clipboard?.SourceLabel));
@@ -97,7 +110,20 @@ public static class OverrideDrawSupport
             Rect pasteRect = new(rect.x + toggleW + 2, rect.y, pasteW - 2, 32);
             if (Widgets.ButtonText(pasteRect, "▼"))
             {
-                field = pasteGet(PawnKindClipboard.Clipboard.Clone);
+                var pasted = pasteGet(PawnKindClipboard.Clipboard.Clone);
+                if (pasted is IList pasteList)
+                {
+                    // Deep-copy the list (and IDeepCopyable elements) so pasting into
+                    // multiple pawnkinds doesn't share the clipboard's list objects.
+                    field = (T)DeepCopy.Value(pasteList, pasteList.GetType());
+                }
+                else
+                {
+                    field = pasted;
+                }
+                // The pasted value may be null (disabled override): recompute active
+                // so the drawer below doesn't run against a null field this event.
+                active = field != null;
                 resetBuffers();
             }
             TooltipHandler.TipRegion(pasteRect, "FactionLoadout_PasteFromClipboard".Translate(PawnKindClipboard.Clipboard?.SourceLabel));
@@ -160,7 +186,20 @@ public static class OverrideDrawSupport
             Rect pasteRect = new(rect.x + toggleW + 2, rect.y, pasteW - 2, 32);
             if (Widgets.ButtonText(pasteRect, "▼"))
             {
-                field = pasteGet(PawnKindClipboard.Clipboard.Clone);
+                var pasted = pasteGet(PawnKindClipboard.Clipboard.Clone);
+                if (pasted is IList pasteList)
+                {
+                    // Deep-copy the list (and IDeepCopyable elements) so pasting into
+                    // multiple pawnkinds doesn't share the clipboard's list objects.
+                    field = (T)DeepCopy.Value(pasteList, pasteList.GetType());
+                }
+                else
+                {
+                    field = pasted;
+                }
+                // The pasted value may be null (disabled override): recompute active
+                // so the drawer below doesn't run against a null field this event.
+                active = field != null;
                 resetBuffers();
             }
             TooltipHandler.TipRegion(pasteRect, "FactionLoadout_PasteFromClipboard".Translate(PawnKindClipboard.Clipboard?.SourceLabel));

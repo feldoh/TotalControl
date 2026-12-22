@@ -80,6 +80,7 @@ public class Dialog_PawnKindPicker : Window
 
         float y = 0f;
         bool anyShown = false;
+        string picked = null;
         foreach (PawnKindDef kind in filtered)
         {
             bool alreadyAdded = _existingList.Any(e => e.KindDefName == kind.defName);
@@ -100,9 +101,10 @@ public class Dialog_PawnKindPicker : Window
 
             if (Widgets.ButtonInvisible(row))
             {
-                _onPick?.Invoke(kind.defName);
-                Close();
-                return;
+                // Don't return here: the scroll view and Listing_Standard scopes
+                // below still need their End calls to balance the GUI stack.
+                picked = kind.defName;
+                break;
             }
 
             y += itemH + 2f;
@@ -130,13 +132,16 @@ public class Dialog_PawnKindPicker : Window
         if (Widgets.ButtonText(new Rect(manualRow.xMax - addBtnW, manualRow.y, addBtnW, 24f), "FactionLoadout_GroupEditor_PickerManualAdd".Translate()))
         {
             if (!string.IsNullOrWhiteSpace(_manualEntry))
-            {
-                _onPick?.Invoke(_manualEntry.Trim());
-                Close();
-            }
+                picked = _manualEntry.Trim();
         }
 
         ui.End();
+
+        if (picked != null)
+        {
+            _onPick?.Invoke(picked);
+            Close();
+        }
     }
 
     private static void EnsureKinds()

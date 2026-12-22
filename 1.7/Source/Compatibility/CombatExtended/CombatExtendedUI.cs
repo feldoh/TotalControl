@@ -310,8 +310,13 @@ public static class CombatExtendedUI
         {
             data.WeaponAmmoMappings.RemoveAll(m =>
             {
-                string k = m.IsTag ? "tag:" + m.WeaponKey : m.WeaponKey;
-                return !shownKeys.Contains(k);
+                // Prune mappings whose weapon/tag is no longer in the edit. Unresolved
+                // weapons (mod uninstalled) still count: SpecRequirementEdit keeps the
+                // defName losslessly in ThingDefName/ThingKey, so a missing def isn't
+                // mistaken for an explicit removal.
+                if (m.IsTag)
+                    return !edit.WeaponTags.Contains(m.WeaponKey);
+                return !edit.SpecificWeapons.Any(s => s.ThingKey == m.WeaponKey);
             });
             if (data.WeaponAmmoMappings.Count == 0)
             {

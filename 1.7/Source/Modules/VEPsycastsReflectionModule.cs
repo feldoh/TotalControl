@@ -54,6 +54,10 @@ public static class VEPsycastsReflectionModule
             ImplantDefField.Value?.SetValue(vePsycastExtension, DefDatabase<HediffDef>.GetNamed("VPE_PsycastAbilityImplant"));
             UnlockedPathsField.Value?.SetValue(vePsycastExtension, AccessTools.CreateInstance(ClosedUnlockedPathsListGenericType.Value));
             def.modExtensions.Add(vePsycastExtension);
+            // Refresh the cache: FindVEPsycastsExtension cached the initial null for
+            // this def, so a following specific edit would add a duplicate extension.
+            _lastDef = def;
+            _lastExtension = vePsycastExtension;
         }
 
         if (edit.VEPsycastLevel != null)

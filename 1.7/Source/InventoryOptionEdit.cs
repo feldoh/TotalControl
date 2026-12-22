@@ -31,7 +31,31 @@ namespace FactionLoadout
             return count;
         }
 
-        public ThingDef Thing = ThingDefOf.WoodLog;
+        private ThingDef thing = ThingDefOf.WoodLog;
+        private bool thingResolveFailed;
+
+        // Lossless storage for Thing's defName - see SpecRequirementEdit.ThingDefName.
+        public string ThingDefName;
+
+        public ThingDef Thing
+        {
+            get
+            {
+                if (thing == null && !thingResolveFailed && ThingDefName != null)
+                {
+                    thing = DefDatabase<ThingDef>.GetNamedSilentFail(ThingDefName);
+                    thingResolveFailed = thing == null;
+                }
+                return thing;
+            }
+            set
+            {
+                thing = value;
+                thingResolveFailed = false;
+                ThingDefName = value?.defName;
+            }
+        }
+
         public IntRange CountRange = IntRange.One;
         public float ChoiceChance = 1f;
         public float SkipChance;
@@ -42,8 +66,9 @@ namespace FactionLoadout
         public List<InventoryOptionEdit> SubOptionsTakeAll;
         public List<InventoryOptionEdit> SubOptionsChooseOne;
 
-        public InventoryOptionEdit DeepClone() =>
-            new()
+        public InventoryOptionEdit DeepClone()
+        {
+            var copy = new InventoryOptionEdit
             {
                 Thing = Thing,
                 CountRange = CountRange,
@@ -52,6 +77,10 @@ namespace FactionLoadout
                 SubOptionsTakeAll = SubOptionsTakeAll?.Select(o => o.DeepClone()).ToList(),
                 SubOptionsChooseOne = SubOptionsChooseOne?.Select(o => o.DeepClone()).ToList(),
             };
+            // Preserve the name when the def is unresolved (the setter above clears it).
+            copy.ThingDefName = ThingDefName;
+            return copy;
+        }
 
         public InventoryOptionEdit(PawnInventoryOption option)
             : this()
@@ -95,7 +124,34 @@ namespace FactionLoadout
 
         public void ExposeData()
         {
-            Scribe_Defs.Look(ref Thing, "thing");
+            if (thing != null)
+                ThingDefName = thing.defName;
+
+            // Capture the legacy <thing> text before Scribe_Defs.Look consumes it
+            // (see SpecRequirementEdit.ExposeData).
+            string legacyThingText = null;
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+                legacyThingText = Scribe.loader.curXmlParent?["thing"]?.InnerText?.Trim();
+
+            Scribe_Values.Look(ref ThingDefName, "thingDefName", null, true);
+
+            ThingDef loaded = thing;
+            Scribe_Defs.Look(ref loaded, "thing");
+            thing = loaded;
+            thingResolveFailed = thing == null && ThingDefName != null;
+
+            if (thing != null)
+            {
+                ThingDefName = thing.defName;
+            }
+            else if (ThingDefName == null && !string.IsNullOrEmpty(legacyThingText))
+            {
+                ThingDefName = legacyThingText;
+                thingResolveFailed = true;
+            }
+
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                thingResolveFailed = false;
             Scribe_Values.Look(ref CountRange, "count");
             Scribe_Values.Look(ref ChoiceChance, "choiceChance");
             Scribe_Values.Look(ref SkipChance, "skipChance");

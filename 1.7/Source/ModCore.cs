@@ -81,6 +81,7 @@ public class ModCore : Mod
 #endif
         harmony.Patch(AccessTools.Method(typeof(PawnApparelGenerator), "GenerateStartingApparelFor"), postfix: new HarmonyMethod(typeof(ApparelGenPatch), "Postfix"));
         harmony.Patch(AccessTools.Method(typeof(PawnApparelGenerator), "CanUsePair"), postfix: new HarmonyMethod(AccessTools.Method(typeof(CanUsePairBlacklistPatch), "Postfix")));
+        harmony.Patch(AccessTools.Method(typeof(PawnApparelGenerator), "CanUseStuff"), postfix: new HarmonyMethod(AccessTools.Method(typeof(CanUseStuffMaterialPatch), "Postfix")));
         harmony.Patch(
             AccessTools.Method(typeof(Faction), "TryGenerateNewLeader"),
             prefix: new HarmonyMethod(AccessTools.Method(typeof(FactionLeaderPatch), "Prefix"), priority: Priority.First)

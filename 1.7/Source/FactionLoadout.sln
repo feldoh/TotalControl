@@ -4,9 +4,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.1.32228.430
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactionLoadout", "FactionLoadout.csproj", "{97FA1308-3ED7-41D8-827D-0CC3A3291EE8}"
-	ProjectSection(ProjectDependencies) = postProject
-		{567472C8-EDF9-45AA-AA75-91FF7C026DDC} = {567472C8-EDF9-45AA-AA75-91FF7C026DDC}
-	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TotalControlVEPsycastsCompat", "Compatibility\VECore\TotalControlVEPsycastsCompat.csproj", "{567472C8-EDF9-45AA-AA75-91FF7C026DDC}"
 EndProject

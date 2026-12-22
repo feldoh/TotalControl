@@ -158,7 +158,10 @@ public class GiddyUpModule : ITotalControlModule
     {
         GiddyUpData data = GetData(source);
         if (data == null)
+        {
+            dataStore.Remove(dest);
             return;
+        }
 
         GiddyUpData copy = new()
         {

@@ -9,6 +9,6 @@ public class TotalControlVECompatMod : Mod
         : base(content)
     {
         Harmony harmony = new Harmony("co.uk.feldoh.factionloadout.vepsycastscompat");
-        harmony.PatchAll();
+        harmony.PatchAll(typeof(TotalControlVECompatMod).Assembly);
     }
 }
