@@ -294,9 +294,10 @@ public class FactionEdit : IExposable
         if (def.fixedLeaderKinds != null)
             kinds.AddRange(def.fixedLeaderKinds);
 
-        // Keyed by canonical instances: resolve preview clones via the original
-        // snapshot and map through this def's replacements.
-        FactionDef canonical = TryGetOriginal(def.defName) ?? def;
+        // Keyed by canonical instances: resolve preview clones to the live
+        // DefDatabase instance (TryGetOriginal returns a detached snapshot clone,
+        // which is not the cache key) and map through this def's replacements.
+        FactionDef canonical = DefDatabase<FactionDef>.GetNamedSilentFail(def.defName) ?? def;
         if (DefCache.DefaultFactionKinds != null && DefCache.DefaultFactionKinds.TryGetValue(canonical, out List<PawnKindDef> defaultKinds))
         {
             foreach (PawnKindDef defaultKind in defaultKinds)

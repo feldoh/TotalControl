@@ -555,9 +555,13 @@ public class PawnKindEdit : IExposable
     {
         try
         {
-            if (Def == null)
+            if (Def == null || def == null)
                 return false;
-            return def != null && (Def.defName == def.defName || def.defName == NormaliseDef(Def).defName);
+            // Normalize both sides: either operand may be a registered _TCCln_ clone
+            // (e.g. incoming kinds from a live faction's rewired spawn groups).
+            string myName = NormaliseDef(Def)?.defName ?? Def.defName;
+            string theirName = NormaliseDef(def)?.defName ?? def.defName;
+            return myName == theirName;
         }
         catch (Exception)
         {

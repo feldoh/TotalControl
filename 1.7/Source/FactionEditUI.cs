@@ -427,7 +427,9 @@ public class FactionEditUI : Window
                     PawnKindDef k = raw.GetPayload<PawnKindDef>();
                     if (k != null)
                     {
-                        Current.KindEdits.Add(new PawnKindEdit(k));
+                        // Menu kinds may be runtime _TCCln_ replacements from the live
+                        // def; edits must reference the persistent original def instead.
+                        Current.KindEdits.Add(new PawnKindEdit(PawnKindEdit.NormaliseDef(k)));
                     }
                     else
                     {
@@ -435,6 +437,7 @@ public class FactionEditUI : Window
                         // all out); fall back to an unfiltered faction kind as global base.
                         PawnKindDef kind =
                             kinds.FirstOrDefault(pawnKindDef => pawnKindDef != null) ?? Current.GetAllKindDefsForUI().FirstOrDefault() ?? Current.EffectiveBasicMemberKind;
+                        kind = PawnKindEdit.NormaliseDef(kind);
                         ModCore.Log($"Using {kind} as global base.");
                         if (kind != null)
                             Current.KindEdits.Insert(0, new PawnKindEdit(kind) { IsGlobal = true });
