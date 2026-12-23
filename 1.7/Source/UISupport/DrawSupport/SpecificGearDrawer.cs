@@ -269,12 +269,20 @@ public static class SpecificGearDrawer
         style.x += 68;
 
         bool canHaveStyle = item.Thing != null && item.Thing.CanBeStyled();
-        if (!canHaveStyle && item.Thing != null)
+        // Only clear a *resolved* incompatible style: assigning null would also wipe a
+        // preserved StyleDefName whose style mod is merely disabled.
+        if (!canHaveStyle && item.Style != null)
             item.Style = null;
 
         if (item.Style != null)
         {
             Widgets.Label(style, item.Style.Category?.LabelCap ?? "FactionLoadout_Gear_StyleMissingCat".Translate());
+        }
+        else if (item.StyleDefName != null)
+        {
+            GUI.color = Color.grey;
+            Widgets.Label(style, $"{item.StyleDefName} ({"FactionLoadout_Missing".Translate()})");
+            GUI.color = Color.white;
         }
         else
         {
