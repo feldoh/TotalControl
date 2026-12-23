@@ -15,7 +15,10 @@ namespace TotalControlGiddyUpCompat;
 public static class GiddyUpUI
 {
     // Persistent per-mount text buffers so intermediate input isn't discarded mid-edit.
+    // Keyed by mount defName, so they are cleared whenever the edited GiddyUpData changes
+    // (another pawnkind can use the same mount) or the mount list is cleared.
     private static readonly Dictionary<string, string> _mountWeightBufs = new();
+    private static GiddyUpData _lastMountData;
 
     /// <summary>
     /// Read the existing CustomMounts extension from a PawnKindDef (if any).
@@ -55,6 +58,11 @@ public static class GiddyUpUI
     public static void DrawMountsTab(Listing_Standard ui, PawnKindEdit edit, PawnKindDef defaultKind)
     {
         GiddyUpData data = GiddyUpModule.GetOrCreateData(edit);
+        if (!ReferenceEquals(data, _lastMountData))
+        {
+            _lastMountData = data;
+            _mountWeightBufs.Clear(); // different edit (or pasted data) - buffers don't apply
+        }
 
         // Read existing defaults from the def's CustomMounts extension (if any)
         ReadDefaults(defaultKind, out int? defMountChance, out Dictionary<PawnKindDef, int> defPossibleMounts);
@@ -223,6 +231,7 @@ public static class GiddyUpUI
         if (data.PossibleMounts.Count > 0 && ui.ButtonText("FactionLoadout_ClearMounts".Translate()))
         {
             data.PossibleMounts.Clear();
+            _mountWeightBufs.Clear(); // re-added mounts must not reuse stale text
         }
     }
 }
