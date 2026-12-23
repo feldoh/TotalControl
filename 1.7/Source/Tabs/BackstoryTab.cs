@@ -131,11 +131,15 @@ public class BackstoryTab : EditTab
         if (active)
         {
             filters = Current.BackstoryFiltersOverride;
-            DrawBackstoryFilterList(content, ref scroll, filters);
-            content.y += content.height + 5;
-            content.height = 28;
-            content.width = 250;
-            if (Widgets.ButtonText(content, $"<b>{"FactionLoadout_Backstory_AddFilter".Translate()}</b>"))
+            // Reserve the Add Filter button inside the allocated rect: drawing it below
+            // would overlap the following Fixed Childhood section.
+            const float addButtonHeight = 28f;
+            const float addButtonGap = 5f;
+            Rect listRect = content;
+            listRect.height -= addButtonHeight + addButtonGap;
+            DrawBackstoryFilterList(listRect, ref scroll, filters);
+            Rect addRect = new(content.x, content.yMax - addButtonHeight, 250f, addButtonHeight);
+            if (Widgets.ButtonText(addRect, $"<b>{"FactionLoadout_Backstory_AddFilter".Translate()}</b>"))
             {
                 string defaultCat = DefCache.AllBackstoryCategories.FirstOrDefault() ?? "Civil";
                 filters.Add(new BackstoryFilter { categories = [defaultCat], commonality = 1f });

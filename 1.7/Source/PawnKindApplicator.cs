@@ -293,7 +293,9 @@ public static class PawnKindApplicator
         public HashSet<string> allowed;
         public HashSet<string> excluded;
 
-        public bool Restricts => allowed.Count > 0;
+        // Excludes alone also restrict: without this, an exclusion-only filter would
+        // bypass Accepts and let its excluded categories into the fixed list.
+        public bool Restricts => allowed.Count > 0 || excluded.Count > 0;
 
         public static BackstoryRule ForSlot(BackstoryCategoryFilter filter, BackstorySlot slot)
         {

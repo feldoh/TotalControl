@@ -36,20 +36,25 @@ public static class SpecificGearDrawer
 
         if (active)
         {
+            // Reserve room for the Add button inside the allocated rect, otherwise it is
+            // drawn below it and overlaps the following section (blacklist, etc.).
+            const float addButtonHeight = 28f;
+            const float addButtonGap = 5f;
+            Rect scrollRect = content;
+            scrollRect.height -= addButtonHeight + addButtonGap;
+
             // Cards lay controls out to x=720 (selection-mode box at +500, width 220);
             // declare at least that inner width or they clip with no way to scroll to them.
-            float innerWidth = Mathf.Max(content.width - 20, 740f);
-            Widgets.BeginScrollView(content, ref scroll, new Rect(0, 0, innerWidth, 152 * edits.Count - 10));
+            float innerWidth = Mathf.Max(scrollRect.width - 20, 740f);
+            Widgets.BeginScrollView(scrollRect, ref scroll, new Rect(0, 0, innerWidth, 152 * edits.Count - 10));
             Listing_Standard tempUI = new();
             tempUI.Begin(new Rect(0, 0, innerWidth, 152 * edits.Count));
             DrawContent(tempUI, thingFilter, edits);
             tempUI.End();
             Widgets.EndScrollView();
 
-            content.y += content.height + 5;
-            content.height = 28;
-            content.width = 250;
-            if (Widgets.ButtonText(content, "<b>" + "Add".Translate().CapitalizeFirst() + "</b>"))
+            Rect addRect = new(content.x, content.yMax - addButtonHeight, 250f, addButtonHeight);
+            if (Widgets.ButtonText(addRect, "<b>" + "Add".Translate().CapitalizeFirst() + "</b>"))
                 edits.Add(new SpecRequirementEdit { Thing = defaultThing });
         }
         else
