@@ -1,3 +1,4 @@
+using System;
 using RimWorld;
 using Verse;
 
@@ -13,7 +14,21 @@ public class PawnGenOptionEdit : IExposable
     public string KindDefName = "";
     public float SelectionWeight = 1f;
 
-    public PawnKindDef KindDef => DefDatabase<PawnKindDef>.GetNamedSilentFail(KindDefName);
+    public PawnKindDef KindDef
+    {
+        get
+        {
+            PawnKindDef def = DefDatabase<PawnKindDef>.GetNamedSilentFail(KindDefName);
+            if (def != null)
+                return def;
+            // Presets saved from a live post-Apply snapshot may contain deterministic
+            // clone names ({original}_TCCln_{faction}) that don't exist at startup -
+            // group edits resolve before Apply recreates the clones. Strip the suffix
+            // back to the original kind, which Apply then re-clones and rewires.
+            int cloneIdx = KindDefName?.LastIndexOf("_TCCln_", StringComparison.Ordinal) ?? -1;
+            return cloneIdx > 0 ? DefDatabase<PawnKindDef>.GetNamedSilentFail(KindDefName.Substring(0, cloneIdx)) : null;
+        }
+    }
 
     public static PawnGenOptionEdit FromOption(PawnGenOption opt)
     {
