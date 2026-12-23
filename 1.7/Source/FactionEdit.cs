@@ -58,7 +58,9 @@ public class FactionEdit : IExposable
             return null;
         if (original == PawnKindDefOf.WildMan)
             faction = Preset.SpecialWildManFaction;
-        else if (faction == null && original is CreepJoinerFormKindDef)
+        else if (original is CreepJoinerFormKindDef)
+            // Regardless of any supplied faction: creepjoiner edits live on the
+            // synthetic faction (consistent with ForcedFactionForEditing).
             faction = Preset.SpecialCreepjoinerFaction;
         else if (faction == null)
             // Factionless spawns request the original kind directly, bypassing any
@@ -399,10 +401,30 @@ public class FactionEdit : IExposable
     /// </summary>
     public IEnumerable<PawnKindDef> GetAllKindDefsForUI()
     {
-        IEnumerable<PawnKindDef> kinds = PawnGroupMakerEdits != null ? PawnGroupMakerEdits.SelectMany(g => g.GetAllKinds()).Distinct() : GetAllPawnKinds(Faction.Def);
+        if (PawnGroupMakerEdits == null)
+        {
+            IEnumerable<PawnKindDef> liveKinds = GetAllPawnKinds(Faction.Def);
+            if (EffectiveBasicMemberKind != null)
+                liveKinds = liveKinds.Append(EffectiveBasicMemberKind);
+            return liveKinds.Distinct();
+        }
+
+        // Group edits replace only the spawn groups. Apply() still includes the live
+        // def's basicMemberKind, fixedLeaderKinds and defaultFactionDef kinds, so merge
+        // them here too - otherwise they vanish from the Add picker and are wrongly
+        // reported as orphaned.
+        IEnumerable<PawnKindDef> kinds = PawnGroupMakerEdits.SelectMany(g => g.GetAllKinds());
         if (EffectiveBasicMemberKind != null)
-            kinds = kinds.Append(EffectiveBasicMemberKind).Distinct();
-        return kinds;
+            kinds = kinds.Append(EffectiveBasicMemberKind);
+        if (Faction.Def?.fixedLeaderKinds != null)
+            kinds = kinds.Concat(Faction.Def.fixedLeaderKinds);
+        FactionDef canonical = DefDatabase<FactionDef>.GetNamedSilentFail(Faction.DefName);
+        if (canonical != null && DefCache.DefaultFactionKinds != null && DefCache.DefaultFactionKinds.TryGetValue(canonical, out List<PawnKindDef> defaultKinds))
+        {
+            foreach (PawnKindDef defaultKind in defaultKinds)
+                kinds = kinds.Append(GetReplacementForPawnKind(Faction.Def, defaultKind));
+        }
+        return kinds.Where(k => k != null).Distinct();
     }
 
     /// <summary>

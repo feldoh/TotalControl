@@ -151,6 +151,9 @@ public class ImplantsTab : EditTab
             {
                 edits.RemoveAt(i);
                 i--;
+                // Positional buffers would shift onto the surviving entries and
+                // overwrite their settings with the removed entry's text.
+                ResetBuffers();
                 continue;
             }
 
