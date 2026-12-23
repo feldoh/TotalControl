@@ -499,16 +499,33 @@ public class PawnKindEdit : IExposable
     private static void ScribeMigrateDefRefList<T>(ref List<DefRef<T>> field, string xmlKey)
         where T : Def, new()
     {
-        if (Scribe.mode == LoadSaveMode.LoadingVars && IsDefListOldFormat(Scribe.loader.curXmlParent?[xmlKey]))
+        XmlNode collectionNode = Scribe.mode == LoadSaveMode.LoadingVars ? Scribe.loader.curXmlParent?[xmlKey] : null;
+        if (IsDefListOldFormat(collectionNode))
         {
-            List<T> old = null;
-            Scribe_Collections.Look(ref old, xmlKey, LookMode.Def);
-            field = old?.Where(d => d != null).Select(d => new DefRef<T>(d)).ToList();
+            // Migrate from the raw <li>defName</li> texts by name, without resolving:
+            // entries whose mod is absent must keep their defName instead of being dropped.
+            field = ReadLegacyDefNames(collectionNode).Select(name => new DefRef<T>(name)).ToList();
         }
         else
         {
             Scribe_Collections.Look(ref field, xmlKey, LookMode.Deep);
         }
+    }
+
+    // Reads the raw defName texts of a legacy LookMode.Def list, in document order.
+    internal static List<string> ReadLegacyDefNames(XmlNode collectionNode)
+    {
+        var names = new List<string>();
+        XmlNodeList items = collectionNode?.SelectNodes("li");
+        if (items == null)
+            return names;
+        foreach (XmlNode item in items)
+        {
+            string name = item.InnerText?.Trim();
+            if (!string.IsNullOrEmpty(name))
+                names.Add(name);
+        }
+        return names;
     }
 
     private static bool IsDefListOldFormat(XmlNode collectionNode) => collectionNode is { HasChildNodes: true } && collectionNode.SelectSingleNode("li/defName") == null;

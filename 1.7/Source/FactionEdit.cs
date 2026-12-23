@@ -329,7 +329,11 @@ public class FactionEdit : IExposable
         if (PawnGroupMakerEdits != null)
             return PawnGroupMakerEdits;
 
-        FactionDef def = Faction.Def;
+        // Snapshot from the pre-Apply original when available: the live def's makers
+        // may already reference renamed `_TCCln_` pawnkind clones created by Apply(),
+        // and those names do not exist at the next startup, so storing them would
+        // leave the restored groups empty.
+        FactionDef def = TryGetOriginal(Faction.DefName) ?? Faction.Def;
         if (def?.pawnGroupMakers == null)
         {
             PawnGroupMakerEdits = [];

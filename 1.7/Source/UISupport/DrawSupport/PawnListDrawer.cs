@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -150,6 +151,16 @@ public static class PawnListDrawer
 
             foreach (PawnGenOptionEdit e in toRemove)
                 list.Remove(e);
+
+            if (toRemove.Count > 0)
+            {
+                // Buffer keys are index-based, so removal shifts survivors onto stale
+                // buffers. Drop this list's buffers and let them rebuild from the
+                // entries' current weights on the next draw.
+                string keyPrefix = $"{groupIndex}_{listId}_";
+                foreach (var key in numBuffers.Keys.Where(k => k.Item1 == groupIndex && k.Item2.StartsWith(keyPrefix)).ToList())
+                    numBuffers.Remove(key);
+            }
         }
 
         ui.GapLine();

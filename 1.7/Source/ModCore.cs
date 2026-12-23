@@ -59,6 +59,9 @@ public class ModCore : Mod
 
     private void LoadLate()
     {
+        // Populate DefaultFactionKinds before preset application: pawnkinds referenced
+        // only via defaultFactionDef are discovered through this cache in Apply().
+        DefCache.ScanDefs();
         ModuleRegistry.InitializeAll();
         Preset.LoadAllPresets();
 

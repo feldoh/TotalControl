@@ -61,8 +61,10 @@ public static class PawnKindApplicator
         ReplaceUtils.ReplaceMaybeDefRefList(ref def.techHediffsRequired, edit.TechRequired, global?.TechRequired != null);
 
         // Backstory filters override - BackstoryFilter extends BackstoryCategoryFilter, so cast directly.
+        // Deep-clone: ApplyBackstoryExclusions mutates filter.exclude in place, and sharing
+        // the preset's filter objects would leak one pawnkind's exclusions into the others.
         if (edit.BackstoryFiltersOverride is { Count: > 0 })
-            def.backstoryFiltersOverride = [.. edit.BackstoryFiltersOverride];
+            def.backstoryFiltersOverride = edit.BackstoryFiltersOverride.Select(f => f == null ? null : (BackstoryCategoryFilter)f.DeepClone()).ToList();
 
         ReplaceUtils.ReplaceMaybe(ref def.backstoryCryptosleepCommonality, edit.BackstoryCryptosleepCommonality);
 

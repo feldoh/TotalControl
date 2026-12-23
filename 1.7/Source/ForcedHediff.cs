@@ -55,9 +55,9 @@ public class ForcedHediff : IExposable, IDeepCopyable<ForcedHediff>
             && partsNode.SelectSingleNode("li/defName") == null
         )
         {
-            List<BodyPartDef> old = null;
-            Scribe_Collections.Look(ref old, "parts", LookMode.Def);
-            parts = old?.Where(d => d != null).Select(d => new DefRef<BodyPartDef>(d)).ToList();
+            // Migrate by raw defName (no resolving/filtering) so entries for absent
+            // mods survive the next save instead of being permanently dropped.
+            parts = PawnKindEdit.ReadLegacyDefNames(partsNode).Select(name => new DefRef<BodyPartDef>(name)).ToList();
         }
         else
         {

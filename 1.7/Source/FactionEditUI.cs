@@ -516,9 +516,12 @@ public class FactionEditUI : Window
             }
         }
 
-        GUI.enabled = isInGame;
+        // Previews clone the faction def; with a missing faction ("Edit Anyway") there
+        // is nothing to clone, so keep the whole preview block disabled.
+        bool previewEnabled = isInGame && Current.Faction.Def != null;
+        GUI.enabled = previewEnabled;
         bool f = Input.GetKeyDown(KeyCode.F);
-        if ((ui.ButtonText("FactionLoadout_FactionEdit_RegeneratePreviews".Translate()) || (pawns.Count == 0 && !_previewFailed) || (f && framesSinceF > 20)) && isInGame)
+        if ((ui.ButtonText("FactionLoadout_FactionEdit_RegeneratePreviews".Translate()) || (pawns.Count == 0 && !_previewFailed) || (f && framesSinceF > 20)) && previewEnabled)
         {
             if (f)
                 framesSinceF = 0;

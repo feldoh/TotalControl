@@ -37,6 +37,14 @@ namespace FactionLoadout
             Def = def;
         }
 
+        // Name-based construction for migrating legacy presets whose referenced mod
+        // may be absent: keeps the defName losslessly even when the def can't resolve.
+        public DefRef(string defName)
+        {
+            this.defName = defName;
+            def = defName != null ? DefDatabase<T>.GetNamedSilentFail(defName) : null;
+        }
+
         public virtual void ExposeData()
         {
             Scribe_Values.Look(ref defName, "defName", null, true);

@@ -315,8 +315,8 @@ public static class CombatExtendedUI
                 // defName losslessly in ThingDefName/ThingKey, so a missing def isn't
                 // mistaken for an explicit removal.
                 if (m.IsTag)
-                    return !edit.WeaponTags.Contains(m.WeaponKey);
-                return !edit.SpecificWeapons.Any(s => s.ThingKey == m.WeaponKey);
+                    return edit.WeaponTags == null || !edit.WeaponTags.Contains(m.WeaponKey);
+                return edit.SpecificWeapons == null || !edit.SpecificWeapons.Any(s => s.ThingKey == m.WeaponKey);
             });
             if (data.WeaponAmmoMappings.Count == 0)
             {

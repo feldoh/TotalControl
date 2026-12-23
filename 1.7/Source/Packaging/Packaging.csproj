@@ -66,6 +66,14 @@
             <ReleaseFiles Include="../../../*.xml;../../../*.md;../../../LICENSE;../../../1.*/**" Exclude="../../../1.*/Source/**;../../../1.*/Assemblies/**" />
             <AboutFiles Include="../../../About/**" />
             <CommonFiles Include="../../../Common/**" />
+            <!--
+                RecursiveDir below is relative to the glob's wildcard directory, which for
+                these patterns is the repo root (the first wildcard is in the `1.*` /
+                `Compatibilit*` segment), so assemblies land at e.g.
+                `1.7/Assemblies/FactionLoadout.dll` and
+                `Compatibility/CombatExtended/1.7/Assemblies/...` as loadFolders.xml expects.
+                Verified against the produced FactionLoadout.zip.
+            -->
             <ReleaseAssemblies Include="../../../1.*/Assemblies/*.dll;../../../Compatibilit*/**" Exclude="../../../1.*/Assemblies/0Harmony.dll" />
             <GitMeta Include="../../../.git*" />
         </ItemGroup>
