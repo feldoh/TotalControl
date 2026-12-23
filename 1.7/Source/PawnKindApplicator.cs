@@ -261,84 +261,99 @@ public static class PawnKindApplicator
         if (excludedAdult.Count > 0)
             def.fixedAdultBackstories?.RemoveAll(b => excludedAdult.Contains(b));
 
-        // Collect active categories per slot from the def's filters, honouring the
-        // filters' exclude lists (which include categories injected above). A slot is
-        // "restricted" when its filters define any categories for it.
-        HashSet<string> childCategories = [];
-        HashSet<string> adultCategories = [];
-        HashSet<string> childExcludedCategories = [];
-        HashSet<string> adultExcludedCategories = [];
-        bool childRestricted = false;
-        bool adultRestricted = false;
+        // Collect per-filter allow/exclude rules for each slot (exclude lists include
+        // the categories injected above). Filters are alternatives in vanilla, so they
+        // are evaluated separately rather than merged - merging allows and excludes
+        // would reject stories that another filter explicitly allows.
+        List<BackstoryRule> childRules = [];
+        List<BackstoryRule> adultRules = [];
         List<BackstoryCategoryFilter> activeFilters = def.backstoryFiltersOverride ?? def.backstoryFilters;
         if (activeFilters != null)
         {
-            static void AddAll(HashSet<string> target, List<string> source)
-            {
-                if (source == null)
-                    return;
-                foreach (string cat in source)
-                    target.Add(cat);
-            }
-
             foreach (BackstoryCategoryFilter filter in activeFilters)
             {
-                AddAll(childCategories, filter.categories);
-                AddAll(adultCategories, filter.categories);
-                AddAll(childCategories, filter.categoriesChildhood);
-                AddAll(adultCategories, filter.categoriesAdulthood);
-                AddAll(childExcludedCategories, filter.exclude);
-                AddAll(childExcludedCategories, filter.excludeChildhood);
-                AddAll(adultExcludedCategories, filter.exclude);
-                AddAll(adultExcludedCategories, filter.excludeAdulthood);
-
-                if (!filter.categories.NullOrEmpty() || !filter.categoriesChildhood.NullOrEmpty())
-                    childRestricted = true;
-                if (!filter.categories.NullOrEmpty() || !filter.categoriesAdulthood.NullOrEmpty())
-                    adultRestricted = true;
+                childRules.Add(BackstoryRule.ForSlot(filter, BackstorySlot.Childhood));
+                adultRules.Add(BackstoryRule.ForSlot(filter, BackstorySlot.Adulthood));
             }
-
-            childCategories.ExceptWith(childExcludedCategories);
-            adultCategories.ExceptWith(adultExcludedCategories);
         }
 
         // For each slot with excluded defs, resolve categories into concrete defs and
         // populate the fixed backstory list so vanilla picks from it directly. Skip
-        // slots that still have a fixed allowlist after removals: expand­ing it with
+        // slots that still have a fixed allowlist after removals: expanding it with
         // every category match would destroy the user's restriction to those stories.
         if (excludedChild.Count > 0 && def.fixedChildBackstories is not { Count: > 0 })
-            ResolveBackstoryCategories(def, BackstorySlot.Childhood, childCategories, childExcludedCategories, childRestricted, excludedChild);
+            ResolveBackstoryCategories(def, BackstorySlot.Childhood, childRules, excludedChild);
         if (excludedAdult.Count > 0 && def.fixedAdultBackstories is not { Count: > 0 })
-            ResolveBackstoryCategories(def, BackstorySlot.Adulthood, adultCategories, adultExcludedCategories, adultRestricted, excludedAdult);
+            ResolveBackstoryCategories(def, BackstorySlot.Adulthood, adultRules, excludedAdult);
+    }
+
+    /// <summary>One backstory filter's allow/exclude rules for a single slot.</summary>
+    private sealed class BackstoryRule
+    {
+        public HashSet<string> allowed;
+        public HashSet<string> excluded;
+
+        public bool Restricts => allowed.Count > 0;
+
+        public static BackstoryRule ForSlot(BackstoryCategoryFilter filter, BackstorySlot slot)
+        {
+            var rule = new BackstoryRule { allowed = [], excluded = [] };
+            AddAll(rule.allowed, filter.categories);
+            AddAll(rule.excluded, filter.exclude);
+            if (slot == BackstorySlot.Childhood)
+            {
+                AddAll(rule.allowed, filter.categoriesChildhood);
+                AddAll(rule.excluded, filter.excludeChildhood);
+            }
+            else
+            {
+                AddAll(rule.allowed, filter.categoriesAdulthood);
+                AddAll(rule.excluded, filter.excludeAdulthood);
+            }
+            return rule;
+        }
+
+        /// <summary>True when a story with these spawn categories passes this filter.</summary>
+        public bool Accepts(List<string> spawnCategories)
+        {
+            if (spawnCategories.Any(excluded.Contains))
+                return false;
+            return allowed.Count == 0 || spawnCategories.Any(allowed.Contains);
+        }
+
+        private static void AddAll(HashSet<string> target, List<string> source)
+        {
+            if (source == null)
+                return;
+            foreach (string cat in source)
+                target.Add(cat);
+        }
     }
 
     /// <summary>
     /// Resolves backstory categories into concrete <see cref="BackstoryDef"/> entries for a given slot,
-    /// excluding any defs in <paramref name="excluded"/> and any def whose spawn categories intersect
-    /// <paramref name="excludedCategories"/>, then writes them into the corresponding fixed backstory
-    /// list on the def. Existing entries in the fixed list are preserved. When
-    /// <paramref name="restrictToCategories"/> is set, only defs matching
-    /// <paramref name="allowedCategories"/> qualify (possibly none, if every category was excluded).
+    /// excluding any defs in <paramref name="excluded"/>, then writes them into the corresponding
+    /// fixed backstory list on the def. Existing entries in the fixed list are preserved.
+    /// Each filter rule in <paramref name="rules"/> is evaluated separately (filters are
+    /// alternatives in vanilla): a def qualifies when any rule accepts it, and when no rule
+    /// restricts the slot every def is a candidate. A rule rejects defs whose spawn
+    /// categories intersect its excludes and, when it defines allowed categories,
+    /// requires an intersection with them.
     /// </summary>
-    private static void ResolveBackstoryCategories(
-        PawnKindDef def,
-        BackstorySlot slot,
-        HashSet<string> allowedCategories,
-        HashSet<string> excludedCategories,
-        bool restrictToCategories,
-        HashSet<BackstoryDef> excluded
-    )
+    private static void ResolveBackstoryCategories(PawnKindDef def, BackstorySlot slot, List<BackstoryRule> rules, HashSet<BackstoryDef> excluded)
     {
         List<BackstoryDef> fixedList = slot == BackstorySlot.Childhood ? def.fixedChildBackstories : def.fixedAdultBackstories;
         HashSet<BackstoryDef> existing = fixedList != null ? [.. fixedList] : [];
+        bool restricted = rules.Any(r => r.Restricts);
+
+        bool Accepted(List<string> spawnCategories) => !restricted || rules.Any(r => r.Accepts(spawnCategories));
 
         List<BackstoryDef> resolved =
         [
             .. from bs in DefDatabase<BackstoryDef>.AllDefsListForReading
             where bs.slot == slot && bs.shuffleable && !excluded.Contains(bs) && !existing.Contains(bs)
             where bs.spawnCategories != null
-            where !restrictToCategories || (allowedCategories.Count > 0 && bs.spawnCategories.Any(allowedCategories.Contains))
-            where !bs.spawnCategories.Any(excludedCategories.Contains)
+            where Accepted(bs.spawnCategories)
             select bs,
         ];
 

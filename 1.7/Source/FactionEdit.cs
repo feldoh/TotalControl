@@ -282,12 +282,15 @@ public class FactionEdit : IExposable
     {
         if (def == null)
             return [];
-        HashSet<PawnKindDef> kinds = (def.pawnGroupMakers ?? Enumerable.Empty<PawnGroupMaker>())
+        // Ordered list (not a set): spawn groups come first so that, when the same
+        // logical kind appears as both an original and a detached clone, dedupe below
+        // keeps the clone that the groups actually reference.
+        List<PawnKindDef> kinds = (def.pawnGroupMakers ?? Enumerable.Empty<PawnGroupMaker>())
             .SelectMany(group =>
                 Enumerable.Empty<PawnGenOption>().ConcatIfNotNull(group.options).ConcatIfNotNull(group.traders).ConcatIfNotNull(group.carriers).ConcatIfNotNull(group.guards)
             )
             .Select(pgo => pgo.kind)
-            .ToHashSet();
+            .ToList();
 
         if (def.basicMemberKind != null)
             kinds.Add(def.basicMemberKind);
@@ -304,7 +307,22 @@ public class FactionEdit : IExposable
                 kinds.Add(GetReplacementForPawnKind(def, defaultKind));
         }
 
-        return kinds.ToArray();
+        // Deduplicate by canonical identity: cached defaults can resolve to originals
+        // while the groups already hold detached clones of the same kinds, which would
+        // otherwise be applied twice (duplicate pawns in previews). First occurrence
+        // wins, i.e. the clone referenced by the groups is kept.
+        List<PawnKindDef> unique = [];
+        HashSet<string> seen = [];
+        foreach (PawnKindDef kind in kinds)
+        {
+            if (kind == null)
+                continue;
+            string key = PawnKindEdit.NormaliseDef(kind)?.defName ?? kind.defName;
+            if (seen.Add(key))
+                unique.Add(kind);
+        }
+
+        return unique;
     }
 
     public static void ClearState()
@@ -495,7 +513,10 @@ public class FactionEdit : IExposable
             // xenotype override applies to every humanlike kind (unless the edit forces
             // its own). Such kinds must also be cloned first: writing the override into
             // a shared original would corrupt the live def.
-            bool applyFactionXenotypes = ModsConfig.BiotechActive && (xenotypeChancesByDef?.Count ?? 0) >= 1 && editor?.ForceSpecificXenos != true;
+            // Also skip when the global edit forces xenotypes: global.Apply already wrote
+            // that distribution and the block below would clear and replace it.
+            bool applyFactionXenotypes =
+                ModsConfig.BiotechActive && (xenotypeChancesByDef?.Count ?? 0) >= 1 && editor?.ForceSpecificXenos != true && global?.ForceSpecificXenos != true;
             PawnKindDef safeKind = global != null || editor != null || (applyFactionXenotypes && kind.RaceProps.Humanlike) ? CloningUtility.Clone(kind) : kind;
             global?.Apply(safeKind, null);
             if (editor?.Apply(safeKind, global) is { } newKind && newKind != safeKind)

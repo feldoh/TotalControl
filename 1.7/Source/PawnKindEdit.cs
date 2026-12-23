@@ -68,11 +68,14 @@ public class PawnKindEdit : IExposable
     {
         if (def == null)
             return fallbackFactionDef;
-        if (def == PawnKindDefOf.WildMan)
+        // Clones are detached instances now, so identity checks must run on the
+        // normalized original (a WildMan clone is no longer the WildMan singleton).
+        PawnKindDef original = NormaliseDef(def) ?? def;
+        if (original == PawnKindDefOf.WildMan || original.defName == PawnKindDefOf.WildMan?.defName)
             return Preset.SpecialWildManFaction;
-        if (def is CreepJoinerFormKindDef)
+        if (original is CreepJoinerFormKindDef)
             return Preset.SpecialCreepjoinerFaction;
-        if (fallbackFactionDef == null && Preset.FactionlessPawnKindsSet.Contains(def))
+        if (fallbackFactionDef == null && (Preset.FactionlessPawnKindsSet.Contains(original) || Preset.FactionlessPawnKindsSet.Contains(def)))
             return Preset.SpecialFactionlessPawnsFaction;
         return fallbackFactionDef;
     }
