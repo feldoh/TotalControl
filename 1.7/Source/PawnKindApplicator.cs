@@ -292,6 +292,7 @@ public static class PawnKindApplicator
     {
         public HashSet<string> allowed;
         public HashSet<string> excluded;
+        public float commonality;
 
         // Excludes alone also restrict: without this, an exclusion-only filter would
         // bypass Accepts and let its excluded categories into the fixed list.
@@ -299,7 +300,12 @@ public static class PawnKindApplicator
 
         public static BackstoryRule ForSlot(BackstoryCategoryFilter filter, BackstorySlot slot)
         {
-            var rule = new BackstoryRule { allowed = [], excluded = [] };
+            var rule = new BackstoryRule
+            {
+                allowed = [],
+                excluded = [],
+                commonality = filter.commonality,
+            };
             AddAll(rule.allowed, filter.categories);
             AddAll(rule.excluded, filter.exclude);
             if (slot == BackstorySlot.Childhood)
@@ -318,6 +324,10 @@ public static class PawnKindApplicator
         /// <summary>True when a story with these spawn categories passes this filter.</summary>
         public bool Accepts(List<string> spawnCategories)
         {
+            // Zero commonality disables the filter in vanilla's weighted selection;
+            // never let its categories through here.
+            if (commonality <= 0f)
+                return false;
             if (spawnCategories.Any(excluded.Contains))
                 return false;
             return allowed.Count == 0 || spawnCategories.Any(allowed.Contains);

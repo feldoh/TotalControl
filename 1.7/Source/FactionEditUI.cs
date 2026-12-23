@@ -69,17 +69,22 @@ public class FactionEditUI : Window
         Find.WindowStack.WindowOfType<PawnKindEditUI>()?.Close();
     }
 
-    private HashSet<PawnKindDef> _previewRegistrations = [];
+    // Null = no preview run yet; an empty set is a valid snapshot (no pre-existing edits).
+    private HashSet<PawnKindDef> _previewRegistrations;
 
     private void DestroyPawns()
     {
-        // Drop the preview's static registrations (cloned kinds + faction replacements)
-        // so repeated regenerations don't retain unused clones forever. Only entries
-        // added after the snapshot are removed - gameplay registrations are untouched.
-        if (_previewRegistrations.Count > 0)
+        // Drop the preview's static registrations (cloned kinds + faction replacements
+        // + generation caches) so repeated regenerations don't retain unused clones
+        // forever. Only entries added after the snapshot are removed - gameplay
+        // registrations are untouched.
+        if (_previewRegistrations != null)
         {
             PawnKindEdit.RemoveRegistrationsAfter(_previewRegistrations);
-            _previewRegistrations = [];
+            DefCache.RemoveCachesAfter(_previewRegistrations);
+            foreach (var module in ModuleRegistry.Modules.OfType<IPreviewCleanupModule>())
+                module.CleanupPreviewData(_previewRegistrations);
+            _previewRegistrations = null;
         }
         if (clonedFac != null)
             FactionEdit.RemoveReplacementsFor(clonedFac);
@@ -635,6 +640,11 @@ public class FactionEditUI : Window
             FactionLeaderPatch.Active = false;
             FactionUtilityPawnGenPatch.Active = false;
             IdeoUtilityPatch.Active = false;
+
+            // No eligible kinds (or every generation failed) would otherwise retrigger this
+            // whole block on every subsequent GUI event, since the auto condition checks
+            // pawns.Count == 0 && !_previewFailed. Require an explicit regenerate instead.
+            _previewFailed = pawns.Count == 0;
         }
 
         GUI.enabled = true;

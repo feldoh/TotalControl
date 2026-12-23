@@ -247,6 +247,23 @@ public static class DefCache
     public static Dictionary<PawnKindDef, (HashSet<ThingDef> defs, bool blocklist)> WeaponMaterialCache = new();
     public static RulePackDef FakeRulePack = new() { defName = "NONE" };
 
+    /// <summary>
+    /// Drops cache entries for kinds added since <paramref name="snapshot"/> was taken
+    /// (preview-only clones), keeping gameplay entries. Paired with
+    /// <see cref="PawnKindEdit.SnapshotRegistrations"/>.
+    /// </summary>
+    public static void RemoveCachesAfter(HashSet<PawnKindDef> snapshot)
+    {
+        foreach (PawnKindDef key in ApparelBlacklistCache.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            ApparelBlacklistCache.Remove(key);
+        foreach (PawnKindDef key in WeaponBlacklistCache.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            WeaponBlacklistCache.Remove(key);
+        foreach (PawnKindDef key in ApparelMaterialCache.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            ApparelMaterialCache.Remove(key);
+        foreach (PawnKindDef key in WeaponMaterialCache.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            WeaponMaterialCache.Remove(key);
+    }
+
     /// <summary>True if the kind's apparel material rule permits <paramref name="stuff"/> (no rule / null stuff = allowed).</summary>
     public static bool ApparelMaterialAllows(PawnKindDef kind, ThingDef stuff) => MaterialAllows(ApparelMaterialCache, kind, stuff);
 

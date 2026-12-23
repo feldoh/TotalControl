@@ -13,7 +13,7 @@ namespace TotalControlCECompat;
 /// Total Control module that allows configuring Combat Extended loadout settings per PawnKindEdit.
 /// Exposes all public fields of LoadoutPropertiesExtension: ammo, shields, sidearms, and attachments.
 /// </summary>
-public class CEModule : ITotalControlModule
+public class CEModule : ITotalControlModule, IPreviewCleanupModule
 {
     public string ModuleKey => "combatExtended";
     public string ModuleName => "Combat Extended";
@@ -32,6 +32,13 @@ public class CEModule : ITotalControlModule
     /// returns the same clone that Apply() registered, making the lookup inherently faction-aware.
     /// </summary>
     public static readonly Dictionary<PawnKindDef, ResolvedWeaponAmmoEntry[]> KindDefMappings = new();
+
+    /// <summary>Drops mapping entries for preview-only clones (see <see cref="IPreviewCleanupModule"/>).</summary>
+    public void CleanupPreviewData(HashSet<PawnKindDef> snapshot)
+    {
+        foreach (PawnKindDef key in KindDefMappings.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            KindDefMappings.Remove(key);
+    }
 
     /// <summary>
     /// A single pre-resolved weapon→ammo mapping entry.
