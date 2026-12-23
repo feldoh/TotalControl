@@ -66,7 +66,7 @@ public static class ApparelGenPatch
 
         // For TC-managed kinds, surface (and optionally fix) a bare torso left by a too-low budget.
         if (edits.editCount > 0 && !edits.anyForceNaked)
-            HandleApparelPriceLimit(pawn);
+            HandleApparelPriceLimit(pawn, edits);
 
         HairDef hair = GetForcedHair(edits);
         BeardDef beard = GetForcedBeard(edits);
@@ -307,7 +307,7 @@ public static class ApparelGenPatch
     /// limiting factor (an allowed torso item exists but costs more than the budget) and, if so,
     /// logs it (verbose) and optionally wears the cheapest matching item (<see cref="MySettings.IgnorePriceLimits"/>).
     /// </summary>
-    private static void HandleApparelPriceLimit(Pawn pawn)
+    private static void HandleApparelPriceLimit(Pawn pawn, AccumulatedApparelEdits edits)
     {
         // Nothing to log or fix when both toggles are off - skip the allApparelPairs scan entirely.
         if (!MySettings.VerboseLogging && !MySettings.IgnorePriceLimits)
@@ -316,7 +316,7 @@ public static class ApparelGenPatch
         if (pawn.apparel == null || !pawn.RaceProps.ToolUser || !pawn.RaceProps.IsFlesh || !BodyHasTorso(pawn) || CoversTorso(pawn))
             return;
 
-        ThingStuffPair? cheapest = CheapestEligibleTorsoApparel(pawn);
+        ThingStuffPair? cheapest = CheapestEligibleTorsoApparel(pawn, edits);
         if (cheapest == null)
             return; // No allowed torso apparel exists → the cause is tags/filters, not price.
 
@@ -355,7 +355,7 @@ public static class ApparelGenPatch
     private static bool CoversTorso(Pawn pawn) =>
         pawn.apparel?.WornApparel?.Select(t => t.def.apparel?.bodyPartGroups).Any(groups => groups != null && groups.Contains(BodyPartGroupDefOf.Torso)) ?? false;
 
-    private static ThingStuffPair? CheapestEligibleTorsoApparel(Pawn pawn)
+    private static ThingStuffPair? CheapestEligibleTorsoApparel(Pawn pawn, AccumulatedApparelEdits edits)
     {
         ThingStuffPair? best = null;
         List<ThingStuffPair> pairs = PawnApparelGenerator.allApparelPairs;
@@ -363,6 +363,10 @@ public static class ApparelGenPatch
         {
             List<BodyPartGroupDef> groups = p.thing.apparel?.bodyPartGroups;
             if (groups == null || !groups.Contains(BodyPartGroupDefOf.Torso))
+                continue;
+            // ForceOnlySelected restricts the pawn to selected apparel; the price
+            // fallback must not undo that by wearing an unselected torso garment.
+            if (edits.anyForceOnlySelected && !edits.apparelRequired.Contains(p.thing) && !(p.thing.apparel?.tags ?? []).Any(t => edits.apparelTagsAllowed.Contains(t)))
                 continue;
             // CanUsePair (with unlimited money) applies all of vanilla's filters plus our own
             // blocklist/material postfix, so we reuse it rather than duplicating that logic.

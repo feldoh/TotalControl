@@ -137,7 +137,9 @@ public class ImplantsTab : EditTab
         {
             ForcedHediff item = edits[i];
 
-            if (item?.HediffDef == null)
+            // Render unresolved entries (mod disabled, hediffDef name preserved) so they
+            // keep their Remove/replacement controls; skip only truly empty entries.
+            if (item == null || (item.HediffDef == null && string.IsNullOrEmpty(item.hediffDef)))
                 continue;
 
             Rect area = tempUI.GetRect(270);
@@ -156,7 +158,12 @@ public class ImplantsTab : EditTab
 
             tempUI.Gap(2);
             Rect hediffRect = new(area.x + 5, area.y + 5, 250, 25);
-            if (Widgets.ButtonText(hediffRect, item.HediffDef.LabelCap))
+            string hediffLabel = item.HediffDef != null ? item.HediffDef.LabelCap.ToString() : $"{item.hediffDef} ({"FactionLoadout_Missing".Translate()})";
+            if (item.HediffDef == null)
+                GUI.color = Color.grey;
+            bool hediffClicked = Widgets.ButtonText(hediffRect, hediffLabel);
+            GUI.color = Color.white;
+            if (hediffClicked)
             {
                 IEnumerable<HediffDef> defs = DefDatabase<HediffDef>.AllDefsListForReading.Where(hediffFilter);
                 List<MenuItemBase> items = CustomFloatMenu.MakeItems(defs, d => new MenuItemText(d, d.LabelCap, DefUtils.TryGetIcon(d, out Color c), c, d.description));

@@ -294,9 +294,13 @@ public class FactionEdit : IExposable
         if (def.fixedLeaderKinds != null)
             kinds.AddRange(def.fixedLeaderKinds);
 
-        if (DefCache.DefaultFactionKinds != null && DefCache.DefaultFactionKinds.TryGetValue(def, out List<PawnKindDef> defaultKinds))
+        // Keyed by canonical instances: resolve preview clones via the original
+        // snapshot and map through this def's replacements.
+        FactionDef canonical = TryGetOriginal(def.defName) ?? def;
+        if (DefCache.DefaultFactionKinds != null && DefCache.DefaultFactionKinds.TryGetValue(canonical, out List<PawnKindDef> defaultKinds))
         {
-            kinds.AddRange(defaultKinds);
+            foreach (PawnKindDef defaultKind in defaultKinds)
+                kinds.Add(GetReplacementForPawnKind(def, defaultKind));
         }
 
         return kinds.ToArray();
@@ -499,6 +503,12 @@ public class FactionEdit : IExposable
                 foreach (KeyValuePair<XenotypeDef, float> rate in xenotypeChancesByDef ?? [])
                     safeKind.xenotypeSet.xenotypeChances.Add(new XenotypeChance(rate.Key, rate.Value));
             }
+
+            // Record owned clones in replacementToOriginal independent of renaming
+            // (rename defaults to off), so normalization-based scans can map clones
+            // back to originals. Shared ReplaceWith targets are not owned clones.
+            if (safeKind != kind && !(editor?.ReplaceWith != null && safeKind == editor.ReplaceWith))
+                PawnKindEdit.RecordReplacement(kind, safeKind);
 
             if ((global?.RenameDef ?? false) || (editor?.RenameDef ?? false))
             {

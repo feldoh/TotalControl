@@ -56,10 +56,14 @@ namespace FactionLoadout.Util
             if (def.basicMemberKind != null)
                 tempKinds.Add(def.basicMemberKind);
 
-            if (DefCache.DefaultFactionKinds != null && DefCache.DefaultFactionKinds.TryGetValue(def, out List<PawnKindDef> defaultKinds))
+            // DefaultFactionKinds is keyed by canonical faction instances; preview clones
+            // (same defName, different instance) miss. Resolve via the original snapshot
+            // and map kinds through this def's replacements (preview clones included).
+            FactionDef canonical = FactionEdit.TryGetOriginal(def.defName) ?? def;
+            if (DefCache.DefaultFactionKinds != null && DefCache.DefaultFactionKinds.TryGetValue(canonical, out List<PawnKindDef> defaultKinds))
             {
                 foreach (PawnKindDef kind in defaultKinds)
-                    tempKinds.Add(kind);
+                    tempKinds.Add(FactionEdit.GetReplacementForPawnKind(def, kind));
             }
 
             return tempKinds;

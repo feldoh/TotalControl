@@ -35,10 +35,17 @@ public static class PawnGenPatch
             __result.health.AddHediff(psylink);
         }
 
-        Hediff_PsycastAbilities implant =
-            __result.health.hediffSet.GetFirstHediffOfDef(VPE_DefOf.VPE_PsycastAbilityImplant) as Hediff_PsycastAbilities
-            ?? HediffMaker.MakeHediff(VPE_DefOf.VPE_PsycastAbilityImplant, __result, __result.RaceProps.body.GetPartsWithDef(VPE_DefOf.Brain).FirstOrFallback())
+        Hediff_PsycastAbilities implant = __result.health.hediffSet.GetFirstHediffOfDef(VPE_DefOf.VPE_PsycastAbilityImplant) as Hediff_PsycastAbilities;
+        if (implant == null)
+        {
+            implant =
+                HediffMaker.MakeHediff(VPE_DefOf.VPE_PsycastAbilityImplant, __result, __result.RaceProps.body.GetPartsWithDef(VPE_DefOf.Brain).FirstOrFallback())
                 as Hediff_PsycastAbilities;
+            // Attach it: MakeHediff alone leaves an unregistered hediff whose later
+            // level/path changes would not persist with the pawn.
+            if (implant != null)
+                __result.health.AddHediff(implant);
+        }
 
         if (implant == null)
             return;

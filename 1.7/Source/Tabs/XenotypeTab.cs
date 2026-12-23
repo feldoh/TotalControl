@@ -126,7 +126,9 @@ public class XenotypeTab : EditTab
         {
             ForcedGene item = edits[i];
 
-            if (item?.GeneDef == null)
+            // Render unresolved entries (mod disabled, geneDef name preserved) so they
+            // keep their Remove/replacement controls; skip only truly empty entries.
+            if (item == null || (item.GeneDef == null && string.IsNullOrEmpty(item.geneDef)))
                 continue;
 
             Rect area = tempUI.GetRect(150);
@@ -145,7 +147,12 @@ public class XenotypeTab : EditTab
 
             tempUI.Gap(2);
             Rect geneRect = new(area.x + 5, area.y + 5, 250, 25);
-            if (Widgets.ButtonText(geneRect, item.GeneDef.LabelCap))
+            string geneLabel = item.GeneDef != null ? item.GeneDef.LabelCap.ToString() : $"{item.geneDef} ({"FactionLoadout_Missing".Translate()})";
+            if (item.GeneDef == null)
+                GUI.color = Color.grey;
+            bool geneClicked = Widgets.ButtonText(geneRect, geneLabel);
+            GUI.color = Color.white;
+            if (geneClicked)
             {
                 IEnumerable<GeneDef> defs = DefDatabase<GeneDef>.AllDefsListForReading.Where(geneFilter);
                 List<MenuItemBase> items = CustomFloatMenu.MakeItems(
