@@ -269,9 +269,10 @@ public static class SpecificGearDrawer
         style.x += 68;
 
         bool canHaveStyle = item.Thing != null && item.Thing.CanBeStyled();
-        // Only clear a *resolved* incompatible style: assigning null would also wipe a
-        // preserved StyleDefName whose style mod is merely disabled.
-        if (!canHaveStyle && item.Style != null)
+        // Only clear a *resolved* incompatible style once the item itself resolved:
+        // assigning null would also wipe a preserved StyleDefName (e.g. the item's mod
+        // is disabled while the style still resolves from another active mod).
+        if (!canHaveStyle && item.Style != null && item.Thing != null)
             item.Style = null;
 
         if (item.Style != null)
