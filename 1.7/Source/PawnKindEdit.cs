@@ -45,13 +45,23 @@ public class PawnKindEdit : IExposable
         if (!activeEdits.TryGetValue(def, out List<PawnKindEdit> list))
             yield break;
         foreach (PawnKindEdit item in list)
+        {
+            // Skip orphaned registry entries: deleting a kind edit (or its whole preset)
+            // removes it from ParentEdit's search collections but not from activeEdits,
+            // and dereferencing the null parent here would fail pawn generation.
+            if (item.DeletedOrClosed)
+                continue;
+            FactionEdit parent = item.ParentEdit;
+            if (parent == null)
+                continue;
             if (
                 factionDef == null
-                || item.ParentEdit.Faction.Def == factionDef
-                || FactionEdit.TryGetOriginal(factionDef.defName) == item.ParentEdit.Faction.Def
+                || parent.Faction.Def == factionDef
+                || FactionEdit.TryGetOriginal(factionDef.defName) == parent.Faction.Def
                 || (factionDef.fixedName?.StartsWith("TEMP FACTION CLONE") ?? false)
             )
                 yield return item;
+        }
     }
 
     public static FactionDef ForcedFactionForEditing(PawnKindDef def, FactionDef fallbackFactionDef)

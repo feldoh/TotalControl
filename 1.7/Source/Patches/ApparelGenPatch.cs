@@ -59,7 +59,9 @@ public static class ApparelGenPatch
             }
         }
 
-        if (edits.editCount > 0 && pawn.RaceProps.ToolUser)
+        // Force-naked on any edit (e.g. specific) suppresses garments accumulated from
+        // every other edit (e.g. global required apparel) instead of re-dressing the pawn.
+        if (edits.editCount > 0 && !edits.anyForceNaked && pawn.RaceProps.ToolUser)
             ForceGiveClothes(pawn, edits);
 
         // For TC-managed kinds, surface (and optionally fix) a bare torso left by a too-low budget.
