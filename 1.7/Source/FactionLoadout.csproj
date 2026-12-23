@@ -62,6 +62,9 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Remove="Compatibility/**" />
+        <!-- Packaging is a sibling project under Source/; its obj/ generated assembly
+             attributes must never enter this project's recursive compile glob. -->
+        <Compile Remove="Packaging/**" />
     </ItemGroup>
     <Target Name="CleanAssemblies" AfterTargets="Clean">
         <RemoveDir Directories="$(OutputPath)" Condition="Exists('$(OutputPath)')" />

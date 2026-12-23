@@ -431,7 +431,10 @@ public class FactionEditUI : Window
                     }
                     else
                     {
-                        PawnKindDef kind = kinds.FirstOrDefault(pawnKindDef => pawnKindDef != null);
+                        // Every kind may already have a specific edit (menu filtered them
+                        // all out); fall back to an unfiltered faction kind as global base.
+                        PawnKindDef kind =
+                            kinds.FirstOrDefault(pawnKindDef => pawnKindDef != null) ?? Current.GetAllKindDefsForUI().FirstOrDefault() ?? Current.EffectiveBasicMemberKind;
                         ModCore.Log($"Using {kind} as global base.");
                         if (kind != null)
                             Current.KindEdits.Insert(0, new PawnKindEdit(kind) { IsGlobal = true });

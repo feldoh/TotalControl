@@ -11,13 +11,15 @@ namespace FactionLoadout.Util
     {
         private static Dictionary<string, Func<FactionDef, FieldInfo, object>> customFac;
         private static Dictionary<string, Func<PawnKindDef, FieldInfo, object>> customKind;
-        private static List<FieldInfo> toCloneFac,
-            toCloneKind;
+        private static List<FieldInfo> toCloneFac;
         private static Dictionary<string, PawnKindDef> replacements;
         private static int cloneID;
 
         // Cached fields per mod-extension type, for CloneModExtension.
         private static readonly Dictionary<Type, FieldInfo[]> extensionFields = new();
+
+        // Cached cloneable fields per pawnkind runtime type (hierarchy walk), for Clone(PawnKindDef).
+        private static readonly Dictionary<Type, List<FieldInfo>> kindCloneFields = new();
 
         static CloningUtility()
         {
@@ -34,8 +36,6 @@ namespace FactionLoadout.Util
 
             toCloneFac = new List<FieldInfo>();
             toCloneFac.AddRange(typeof(FactionDef).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
-            toCloneKind = new List<FieldInfo>();
-            toCloneKind.AddRange(typeof(PawnKindDef).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic));
         }
 
         private static object CloneThingFilter(FactionDef def, FieldInfo info)
@@ -293,14 +293,55 @@ namespace FactionLoadout.Util
             if (def == null)
                 return null;
 
-            if (def is CreepJoinerFormKindDef || def == PawnKindDefOf.WildMan)
+            // Detached, type-preserving clone - including WildMan and
+            // CreepJoinerFormKindDef kinds, which used to be returned as the shared
+            // original (so previews/editor applies mutated the live def). Falls back
+            // to the shared instance only when the runtime type has no usable
+            // parameterless constructor.
+            PawnKindDef created = CreateKindInstance(def);
+            if (created == null)
                 return def;
 
-            PawnKindDef created = new PawnKindDef();
-            foreach (FieldInfo field in toCloneKind)
+            foreach (FieldInfo field in GetKindCloneFields(def.GetType()))
                 field.SetValue(created, CloneField(def, field));
 
             return created;
+        }
+
+        private static PawnKindDef CreateKindInstance(PawnKindDef def)
+        {
+            Type type = def.GetType();
+            if (type == typeof(PawnKindDef))
+                return new PawnKindDef();
+            try
+            {
+                return (PawnKindDef)Activator.CreateInstance(type);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static List<FieldInfo> GetKindCloneFields(Type type)
+        {
+            if (kindCloneFields.TryGetValue(type, out List<FieldInfo> cached))
+                return cached;
+
+            var fields = new List<FieldInfo>();
+            var seen = new HashSet<string>();
+            for (Type cur = type; cur != null && cur != typeof(object); cur = cur.BaseType)
+            {
+                foreach (FieldInfo field in cur.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    if (seen.Add(field.DeclaringType.FullName + ":" + field.Name))
+                        fields.Add(field);
+                }
+                if (cur == typeof(PawnKindDef))
+                    break;
+            }
+            kindCloneFields[type] = fields;
+            return fields;
         }
 
         private static object CloneField(PawnKindDef def, FieldInfo info)

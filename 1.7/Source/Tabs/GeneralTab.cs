@@ -100,7 +100,7 @@ public class GeneralTab : EditTab
             : "FactionLoadout_General_RenameDef"
                 .Translate(
                     Current.Def.defName,
-                    FactionEdit.GetNewNameForPawnKind(Current.Def, Current.ParentEdit.Faction.Def),
+                    FactionEdit.GetNewNameForPawnKind(Current.Def, Current.ParentEdit?.Faction?.DefName),
                     forcedByGlobal ? "FactionLoadout_General_ForcedByGlobal".Translate().ToString() : ""
                 )
                 .ToString();

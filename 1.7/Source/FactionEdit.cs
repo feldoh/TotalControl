@@ -529,7 +529,9 @@ public class FactionEdit : IExposable
             def.xenotypeSet?.xenotypeChances?.Add(new XenotypeChance(rate.Key, rate.Value));
     }
 
-    public static string GetNewNameForPawnKind(PawnKindDef pawnKindDef, FactionDef factionDef) => $"{pawnKindDef.defName}_TCCln_{factionDef.defName}";
+    public static string GetNewNameForPawnKind(PawnKindDef pawnKindDef, FactionDef factionDef) => GetNewNameForPawnKind(pawnKindDef, factionDef?.defName);
+
+    public static string GetNewNameForPawnKind(PawnKindDef pawnKindDef, string factionDefName) => $"{pawnKindDef.defName}_TCCln_{factionDefName ?? string.Empty}";
 
     private void ReplaceKind(FactionDef faction, PawnKindDef original, PawnKindDef replacement)
     {
