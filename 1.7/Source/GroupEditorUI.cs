@@ -33,6 +33,10 @@ public class GroupEditorUI : Window
     // Buffers for numeric text fields.  Key = (groupIndex, fieldId).
     private readonly Dictionary<(int, string), string> _numBuffers = new();
 
+    // Whether the previous frame was in edit mode; used to drop stale buffers when
+    // a group reset returns the window to the read-only state.
+    private bool _wasEditing;
+
     // Index of a group pending deletion (set by confirm dialog callback).
     private int _pendingDeleteIndex = -1;
 
@@ -70,6 +74,9 @@ public class GroupEditorUI : Window
         // or Add Group, so opening the editor has no side-effects on the preset data.
         List<PawnGroupMakerEdit> groups = _edit.PawnGroupMakerEdits;
         bool isReadOnly = groups == null;
+        if (isReadOnly && _wasEditing)
+            _numBuffers.Clear(); // reset discarded the edits these buffers belong to
+        _wasEditing = !isReadOnly;
         List<PawnGroupMakerEdit> displayGroups;
         if (isReadOnly)
         {

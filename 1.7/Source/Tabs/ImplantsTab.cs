@@ -16,6 +16,12 @@ public class ImplantsTab : EditTab
     public ImplantsTab(PawnKindEdit current, PawnKindDef defaultKind)
         : base("FactionLoadout_Tab_ImplantsAndBionics".Translate(), current, defaultKind) { }
 
+    public override void ResetBuffers()
+    {
+        base.ResetBuffers();
+        maxTechBuffer = null;
+    }
+
     protected override void DrawContents(Listing_Standard ui)
     {
         DrawOverride(
@@ -95,7 +101,7 @@ public class ImplantsTab : EditTab
         Widgets.DrawBoxSolidWithOutline(content, Color.black * 0.2f, Color.white * 0.3f);
         content = content.ExpandedBy(-2);
 
-        ref Vector2 scroll = ref scrolls[scrollIndex++];
+        ref Vector2 scroll = ref NextScroll();
         if (active)
         {
             Widgets.BeginScrollView(content, ref scroll, new Rect(0, 0, 100, 320 * edits.Count - 10));
@@ -166,41 +172,41 @@ public class ImplantsTab : EditTab
 
             Rect hediffMaxPartsRect = new(area.x + 10, area.y + 32, (area.width - 100) * 0.8f, 20);
             Widgets.Label(hediffMaxPartsRect.LeftPart(0.15f), "FactionLoadout_Implants_MaxPartsToHit".Translate());
-            Widgets.IntEntry(hediffMaxPartsRect.RightPart(0.75f), ref item.maxParts, ref buffers[bufferIndex++]);
+            Widgets.IntEntry(hediffMaxPartsRect.RightPart(0.75f), ref item.maxParts, ref NextBuffer());
             Rect hediffMaxPartsRangeRect = new(area.x + 10, area.y + 60, area.width - 10, 30);
             Widgets.Label(hediffMaxPartsRangeRect.LeftPart(0.15f), "FactionLoadout_Implants_PartsToHit".Translate());
             Widgets.IntRange(hediffMaxPartsRangeRect.RightPart(0.75f), (int)hediffMaxPartsRangeRect.y, ref item.maxPartsRange, 0, 10);
             Rect hediffChanceRect = new(area.x + 10, area.y + 90, area.width - 10, 30);
             Widgets.Label(hediffChanceRect.LeftPart(0.7f), "FactionLoadout_ChanceToApply".Translate(item.chance.ToStringPercent()));
-            Widgets.TextFieldPercent(hediffChanceRect.RightPart(0.29f), ref item.chance, ref buffers[bufferIndex++]);
+            Widgets.TextFieldPercent(hediffChanceRect.RightPart(0.29f), ref item.chance, ref NextBuffer());
             Rect partsLabelRect = new(area.x + 10, area.y + 130, area.width - 10, 30);
             Widgets.Label(partsLabelRect, "FactionLoadout_Implants_BodyPartsToHit".Translate());
             Rect validPartsRect = new(area.x, area.y + 160, (area.width) * 0.5f, area.height - 170);
             IEnumerable<BodyPartDef> bodyPartDefs = (Current.Race?.race ?? Current.Def.RaceProps).body.AllParts.Select(bpr => bpr.def).Distinct().ToList();
             item.parts ??= [];
-            DrawDefRefList(validPartsRect, true, ref scrolls[scrollIndex++], item.parts, null, bodyPartDefs);
+            DrawDefRefList(validPartsRect, true, ref NextScroll(), item.parts, null, bodyPartDefs);
             tempUI.Gap(3);
         }
     }
 
     private void DrawTechMoney(Rect rect, bool active, FloatRange defaultRange)
     {
-        DrawFloatRange(rect, active, ref Current.TechMoney, Current.Def.techHediffsMoney, ref buffers[bufferIndex++], ref buffers[bufferIndex++]);
+        DrawFloatRange(rect, active, ref Current.TechMoney, Current.Def.techHediffsMoney, ref NextBuffer(), ref NextBuffer());
     }
 
     private void DrawTechTags(Rect rect, bool active, List<string> defaultTags)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.TechHediffTags, Current.Def.techHediffsTags, DefCache.AllTechHediffTags);
+        DrawStringList(rect, active, ref NextScroll(), Current.TechHediffTags, Current.Def.techHediffsTags, DefCache.AllTechHediffTags);
     }
 
     private void DrawDisallowedTechTags(Rect rect, bool active, List<string> defaultTags)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.TechHediffDisallowedTags, Current.Def.techHediffsDisallowTags, DefCache.AllTechHediffTags);
+        DrawStringList(rect, active, ref NextScroll(), Current.TechHediffDisallowedTags, Current.Def.techHediffsDisallowTags, DefCache.AllTechHediffTags);
     }
 
     private void DrawRequiredTech(Rect rect, bool active, List<DefRef<ThingDef>> _)
     {
-        DrawDefRefList(rect, active, ref scrolls[scrollIndex++], Current.TechRequired, DefaultKind.techHediffsRequired, DefCache.AllTech);
+        DrawDefRefList(rect, active, ref NextScroll(), Current.TechRequired, DefaultKind.techHediffsRequired, DefCache.AllTech);
     }
 
     private void DrawTechChance(Rect rect, bool active, float def)

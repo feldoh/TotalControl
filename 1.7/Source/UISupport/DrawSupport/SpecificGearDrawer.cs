@@ -36,9 +36,12 @@ public static class SpecificGearDrawer
 
         if (active)
         {
-            Widgets.BeginScrollView(content, ref scroll, new Rect(0, 0, 100, 152 * edits.Count - 10));
+            // Cards lay controls out to x=720 (selection-mode box at +500, width 220);
+            // declare at least that inner width or they clip with no way to scroll to them.
+            float innerWidth = Mathf.Max(content.width - 20, 740f);
+            Widgets.BeginScrollView(content, ref scroll, new Rect(0, 0, innerWidth, 152 * edits.Count - 10));
             Listing_Standard tempUI = new();
-            tempUI.Begin(new Rect(0, 0, content.width - 20, 152 * edits.Count));
+            tempUI.Begin(new Rect(0, 0, innerWidth, 152 * edits.Count));
             DrawContent(tempUI, thingFilter, edits);
             tempUI.End();
             Widgets.EndScrollView();
@@ -207,6 +210,12 @@ public static class SpecificGearDrawer
             {
                 Widgets.DefLabelWithIcon(material, item.Material, 5);
             }
+            else if (item.MaterialDefName != null)
+            {
+                GUI.color = Color.grey;
+                Widgets.Label(material, $"{item.MaterialDefName} ({"FactionLoadout_Missing".Translate()})");
+                GUI.color = Color.white;
+            }
             else
             {
                 Widgets.Label(material, "None".Translate());
@@ -219,7 +228,9 @@ public static class SpecificGearDrawer
         if (!canDoStuff)
             return;
 
-        if (item.Material == null)
+        // Only seed a default material when none is stored at all: assigning here would
+        // invoke the setter and overwrite a preserved (unresolved) MaterialDefName.
+        if (item.Material == null && item.MaterialDefName == null)
         {
             FactionDef faction = Find.WindowStack.WindowOfType<FactionEditUI>()?.Current?.Faction?.Def;
             TechLevel techLevel = MySettings.VanillaRestrictions ? faction?.techLevel ?? TechLevel.Undefined : TechLevel.Undefined;

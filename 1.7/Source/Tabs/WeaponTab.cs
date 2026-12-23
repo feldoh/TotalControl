@@ -87,22 +87,22 @@ public class WeaponTab : EditTab
 
     private void DrawWeaponMoney(Rect rect, bool active, FloatRange defaultRange)
     {
-        DrawFloatRange(rect, active, ref Current.WeaponMoney, Current.Def.weaponMoney, ref buffers[bufferIndex++], ref buffers[bufferIndex++]);
+        DrawFloatRange(rect, active, ref Current.WeaponMoney, Current.Def.weaponMoney, ref NextBuffer(), ref NextBuffer());
     }
 
     private void DrawWeaponTags(Rect rect, bool active, System.Collections.Generic.List<string> defaultTags)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.WeaponTags, Current.Def.weaponTags, DefCache.AllWeaponsTags);
+        DrawStringList(rect, active, ref NextScroll(), Current.WeaponTags, Current.Def.weaponTags, DefCache.AllWeaponsTags);
     }
 
     private void DrawWeaponBlacklist(Rect rect, bool active, System.Collections.Generic.List<DefRef<ThingDef>> defaultList)
     {
-        DrawDefRefList(rect, active, ref scrolls[scrollIndex++], Current.WeaponBlacklist, null, DefCache.AllWeapons);
+        DrawDefRefList(rect, active, ref NextScroll(), Current.WeaponBlacklist, null, DefCache.AllWeapons);
     }
 
     private void DrawWeaponMaterials(Rect rect, bool active, System.Collections.Generic.List<DefRef<ThingDef>> defaultList)
     {
         Rect listRect = DrawMaterialModeToggle(rect, ref Current.WeaponMaterialsBlocklist);
-        DrawDefRefList(listRect, active, ref scrolls[scrollIndex++], Current.WeaponMaterials, null, GenStuff.StuffDefs);
+        DrawDefRefList(listRect, active, ref NextScroll(), Current.WeaponMaterials, null, GenStuff.StuffDefs);
     }
 }

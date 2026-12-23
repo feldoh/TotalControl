@@ -46,11 +46,34 @@ public abstract class EditTab : Tab
 
     protected abstract void DrawContents(Listing_Standard ui);
 
-    public void ResetBuffers()
+    public virtual void ResetBuffers()
     {
         buffers = new string[64];
         scrolls = new Vector2[64];
         curvePointBuffers = new List<(string x, string y)>[64];
+    }
+
+    // Grow-on-demand slot allocators: edit lists are unbounded (dozens of hediffs,
+    // genes, etc.), so the fixed initial arrays must never be indexed past their end.
+    protected ref string NextBuffer()
+    {
+        if (bufferIndex >= buffers.Length)
+            Array.Resize(ref buffers, buffers.Length * 2);
+        return ref buffers[bufferIndex++];
+    }
+
+    protected ref Vector2 NextScroll()
+    {
+        if (scrollIndex >= scrolls.Length)
+            Array.Resize(ref scrolls, scrolls.Length * 2);
+        return ref scrolls[scrollIndex++];
+    }
+
+    protected ref List<(string x, string y)> NextCurveBuffer()
+    {
+        if (curveIndex >= curvePointBuffers.Length)
+            Array.Resize(ref curvePointBuffers, curvePointBuffers.Length * 2);
+        return ref curvePointBuffers[curveIndex++];
     }
 
     // ==================== DrawOverride wrappers ====================
@@ -143,7 +166,7 @@ public abstract class EditTab : Tab
     // ==================== Complex drawer wrappers ====================
 
     protected void DrawSpecificGear(Listing_Standard ui, ref List<SpecRequirementEdit> edits, string label, Func<ThingDef, bool> thingFilter, ThingDef defaultThing) =>
-        SpecificGearDrawer.Draw(ui, ref edits, label, thingFilter, defaultThing, ref scrolls[scrollIndex++]);
+        SpecificGearDrawer.Draw(ui, ref edits, label, thingFilter, defaultThing, ref NextScroll());
 
     /// <summary>
     /// Draws the allowlist/blocklist mode toggle for a material list at the top of <paramref name="rect"/>

@@ -105,21 +105,7 @@ public class PawnKindEditUI : Window
                 continue;
 
             float toolbarY = inRect.y + 100 + 50 * (tabRows - 1);
-            ClipboardToolbar.Draw(
-                new Rect(inRect.x, toolbarY, inRect.width, 28),
-                Current,
-                () =>
-                {
-                    // Paste All changes fields on every tab; reset all of them so stale
-                    // pre-paste numeric text can't overwrite pasted values when other
-                    // tabs are drawn again.
-                    foreach (Tab t in tabs)
-                    {
-                        if (t is EditTab et)
-                            et.ResetBuffers();
-                    }
-                }
-            );
+            ClipboardToolbar.Draw(new Rect(inRect.x, toolbarY, inRect.width, 28), Current, () => ResetAllTabBuffers());
 
             Rect contentArea = inRect;
             contentArea.yMin += 100 + 50 * (tabRows - 1) + 32;
@@ -134,6 +120,22 @@ public class PawnKindEditUI : Window
             tabHeights[tab] = ui.CurHeight;
             ui.End();
             Widgets.EndScrollView();
+        }
+    }
+
+    /// <summary>
+    /// Clears text buffers on every EditTab. Paste All (from this window's toolbar or
+    /// the faction editor's per-kind paste button) changes fields on all tabs, so stale
+    /// pre-paste numeric text must not survive on any of them.
+    /// </summary>
+    public void ResetAllTabBuffers()
+    {
+        if (tabs == null)
+            return;
+        foreach (Tab t in tabs)
+        {
+            if (t is EditTab et)
+                et.ResetBuffers();
         }
     }
 

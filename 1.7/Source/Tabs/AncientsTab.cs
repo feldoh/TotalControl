@@ -15,6 +15,13 @@ public class AncientsTab : EditTab
     public AncientsTab(PawnKindEdit current, PawnKindDef defaultKind)
         : base("FactionLoadout_Tab_VFEAncients".Translate(), current, defaultKind) { }
 
+    public override void ResetBuffers()
+    {
+        base.ResetBuffers();
+        numVFEAncientsPowersBuffer = null;
+        numVFEAncientsWeaknessesBuffer = null;
+    }
+
     protected override void DrawContents(Listing_Standard ui)
     {
         if (!VFEAncientsReflectionModule.ModLoaded.Value)
@@ -96,6 +103,6 @@ public class AncientsTab : EditTab
 
     private void DrawVFEAncientsPowers(Rect rect, bool active, List<string> defaultPowers)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.ForcedVFEAncientsItems, new List<string>(), DefCache.AllPowerDefs);
+        DrawStringList(rect, active, ref NextScroll(), Current.ForcedVFEAncientsItems, new List<string>(), DefCache.AllPowerDefs);
     }
 }

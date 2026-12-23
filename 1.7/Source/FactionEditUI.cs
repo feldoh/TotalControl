@@ -328,7 +328,13 @@ public class FactionEditUI : Window
             if (PawnKindClipboard.HasData)
             {
                 if (Widgets.ButtonImageFitted(new Rect(rect.x, rect.y, 24, 24), TexButton.Paste))
+                {
                     PawnKindClipboard.PasteAll(edit);
+                    // If this kind's editor is already open, its tab buffers now hold
+                    // pre-paste text that would overwrite the pasted values.
+                    if (Find.WindowStack.WindowOfType<PawnKindEditUI>() is { Current: { } openEdit } openUI && ReferenceEquals(openEdit, edit))
+                        openUI.ResetAllTabBuffers();
+                }
                 TooltipHandler.TipRegion(new Rect(rect.x, rect.y, 24, 24), "FactionLoadout_Clipboard_PasteAllTooltip".Translate(PawnKindClipboard.GetDescription()));
             }
             else
@@ -500,10 +506,21 @@ public class FactionEditUI : Window
                                 var list =
                                     typeof(Selector).GetField("selected", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(Find.Selector) as List<object>
                                     ?? new List<object>();
-                                list.Clear();
-                                list.Add(p);
-                                typeof(ITab_Pawn_Gear).GetMethod("FillTab", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(new ITab_Pawn_Gear(), []);
-                                list.Clear();
+                                // This is the player's live selection list: save it and
+                                // restore in finally so hovering/selecting nothing leaks
+                                // the preview pawn into (or wipes) the real selection.
+                                var savedSelection = new List<object>(list);
+                                try
+                                {
+                                    list.Clear();
+                                    list.Add(p);
+                                    typeof(ITab_Pawn_Gear).GetMethod("FillTab", BindingFlags.Instance | BindingFlags.NonPublic)?.Invoke(new ITab_Pawn_Gear(), []);
+                                }
+                                finally
+                                {
+                                    list.Clear();
+                                    list.AddRange(savedSelection);
+                                }
                             }
                         );
                     }

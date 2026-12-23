@@ -93,7 +93,7 @@ public class AppearanceTab : EditTab
         }
 
         List<TattooDef> options = DefDatabase<TattooDef>.AllDefsListForReading.Where(t => t.tattooType == type).ToList();
-        CustomFloatMenu sel = DrawDefRefList(rect, active, ref scrolls[scrollIndex++], current, null, options, MakeItem);
+        CustomFloatMenu sel = DrawDefRefList(rect, active, ref NextScroll(), current, null, options, MakeItem);
         if (sel == null)
             return;
         sel.Columns = 4;
@@ -106,7 +106,7 @@ public class AppearanceTab : EditTab
             return new MenuItemIcon(def, $"{def.LabelCap} ({def.modContentPack?.Name ?? "<no-mod>"})", def.Icon) { Size = new Vector2(100, 100), BGColor = Color.white };
         }
 
-        CustomFloatMenu sel = DrawDefRefList(rect, active, ref scrolls[scrollIndex++], Current.CustomHair, null, DefDatabase<HairDef>.AllDefsListForReading, MakeItem);
+        CustomFloatMenu sel = DrawDefRefList(rect, active, ref NextScroll(), Current.CustomHair, null, DefDatabase<HairDef>.AllDefsListForReading, MakeItem);
         if (sel == null)
             return;
         sel.AllowChangeTint = true;
@@ -121,7 +121,7 @@ public class AppearanceTab : EditTab
             return new MenuItemIcon(def, $"{def.LabelCap} ({def.modContentPack?.Name ?? "<no-mod>"})", def.Icon) { Size = new Vector2(100, 100), BGColor = Color.white };
         }
 
-        CustomFloatMenu sel = DrawDefRefList(rect, active, ref scrolls[scrollIndex++], Current.CustomBeards, null, DefDatabase<BeardDef>.AllDefsListForReading, MakeItem);
+        CustomFloatMenu sel = DrawDefRefList(rect, active, ref NextScroll(), Current.CustomBeards, null, DefDatabase<BeardDef>.AllDefsListForReading, MakeItem);
         if (sel == null)
             return;
         sel.AllowChangeTint = true;
@@ -131,7 +131,7 @@ public class AppearanceTab : EditTab
 
     private void DrawHairColors(Rect rect, bool active, List<Color> nullList)
     {
-        DrawColorList(rect, active, ref scrolls[scrollIndex++], Current.CustomHairColors, nullList);
+        DrawColorList(rect, active, ref NextScroll(), Current.CustomHairColors, nullList);
     }
 
     private void DrawBodyTypes(Rect rect, bool active, List<DefRef<BodyTypeDef>> _)
@@ -139,7 +139,7 @@ public class AppearanceTab : EditTab
         DrawDefRefList(
             rect,
             active,
-            ref scrolls[scrollIndex++],
+            ref NextScroll(),
             Current.BodyTypes,
             null,
             DefCache.AllBodyTypes,

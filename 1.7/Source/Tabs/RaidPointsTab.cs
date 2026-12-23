@@ -39,7 +39,7 @@ public class RaidPointsTab : EditTab
         }
 
         ui.GapLine();
-        DrawCurve(ui, ref Current.RaidCommonalityFromPointsCurve, ref curvePointBuffers[curveIndex++]);
+        DrawCurve(ui, ref Current.RaidCommonalityFromPointsCurve, ref NextCurveBuffer());
 
         ui.GapLine();
         Rect maxCostDescRect = ui.GetRect(60);
@@ -55,14 +55,14 @@ public class RaidPointsTab : EditTab
         }
 
         ui.GapLine();
-        DrawCurve(ui, ref Current.MaxPawnCostPerTotalPointsCurve, ref curvePointBuffers[curveIndex++]);
+        DrawCurve(ui, ref Current.MaxPawnCostPerTotalPointsCurve, ref NextCurveBuffer());
     }
 
     private void DrawCombatPower(Rect rect, bool active, float def)
     {
         if (active)
         {
-            ref string buffer = ref buffers[bufferIndex++];
+            ref string buffer = ref NextBuffer();
             float value = Current.CombatPower.GetValueOrDefault(Current.Def.combatPower);
             buffer ??= value.ToString("F0");
             Widgets.TextFieldNumeric(rect, ref value, ref buffer, 0f);

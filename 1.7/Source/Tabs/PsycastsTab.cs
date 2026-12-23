@@ -15,6 +15,13 @@ public class PsycastsTab : EditTab
     public PsycastsTab(PawnKindEdit current, PawnKindDef defaultKind)
         : base("FactionLoadout_Tab_VEPsycasts".Translate(), current, defaultKind) { }
 
+    public override void ResetBuffers()
+    {
+        base.ResetBuffers();
+        vpeGiveRandomAbilitiesBuffer = null;
+        vpeLevelBuffer = null;
+    }
+
     protected override void DrawContents(Listing_Standard ui)
     {
         if (!VEPsycastsReflectionModule.ModLoaded.Value)
@@ -96,6 +103,6 @@ public class PsycastsTab : EditTab
         )
             defaultRange = ir;
 
-        DrawIntRange(rect, active, ref Current.VEPsycastStatPoints, defaultRange, ref buffers[bufferIndex++], ref buffers[bufferIndex++]);
+        DrawIntRange(rect, active, ref Current.VEPsycastStatPoints, defaultRange, ref NextBuffer(), ref NextBuffer());
     }
 }

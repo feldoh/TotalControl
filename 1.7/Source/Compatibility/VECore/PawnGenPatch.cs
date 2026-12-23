@@ -52,6 +52,11 @@ public static class PawnGenPatch
             implant.ImproveStats(statCount);
         }
 
+        // With random abilities disabled, initialization above is all the pawn gets:
+        // don't select a random path or grant abilities from remaining points.
+        if (!psycastExtension.giveRandomAbilities)
+            return;
+
         comp ??= __result.GetComp<CompAbilities>();
         PsycasterPathDef path = implant.unlockedPaths?.RandomElement();
         if (path == null)

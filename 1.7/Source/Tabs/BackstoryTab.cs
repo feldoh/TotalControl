@@ -127,7 +127,7 @@ public class BackstoryTab : EditTab
         Widgets.DrawBoxSolidWithOutline(content, Color.black * 0.2f, Color.white * 0.3f);
         content = content.ExpandedBy(-2);
 
-        ref Vector2 scroll = ref scrolls[scrollIndex++];
+        ref Vector2 scroll = ref NextScroll();
         if (active)
         {
             filters = Current.BackstoryFiltersOverride;
@@ -251,7 +251,7 @@ public class BackstoryTab : EditTab
         DrawDefRefList(
             rect,
             active,
-            ref scrolls[scrollIndex++],
+            ref NextScroll(),
             child ? Current.FixedChildBackstories : Current.FixedAdultBackstories,
             child ? DefaultKind.fixedChildBackstories : DefaultKind.fixedAdultBackstories,
             child ? DefCache.AllChildhoodBackstories : DefCache.AllAdulthoodBackstories,
@@ -262,12 +262,12 @@ public class BackstoryTab : EditTab
 
     private void DrawExcludedBackstoryCategories(Rect rect, bool active, List<string> defaultList)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.ExcludedBackstoryCategories, null, DefCache.AllBackstoryCategories);
+        DrawStringList(rect, active, ref NextScroll(), Current.ExcludedBackstoryCategories, null, DefCache.AllBackstoryCategories);
     }
 
     private void DrawExcludedBackstories(Rect rect, bool active, List<DefRef<BackstoryDef>> defaultList)
     {
-        DrawDefRefList(rect, active, ref scrolls[scrollIndex++], Current.ExcludedBackstories, null, DefCache.AllBackstoryDefs, MakeBackstoryMenuItem, BackstoryLabel);
+        DrawDefRefList(rect, active, ref NextScroll(), Current.ExcludedBackstories, null, DefCache.AllBackstoryDefs, MakeBackstoryMenuItem, BackstoryLabel);
     }
 
     // ==================== Forced traits ====================
@@ -308,7 +308,7 @@ public class BackstoryTab : EditTab
         Widgets.DrawBoxSolidWithOutline(content, Color.black * 0.2f, Color.white * 0.3f);
         content = content.ExpandedBy(-2);
 
-        ref Vector2 scroll = ref scrolls[scrollIndex++];
+        ref Vector2 scroll = ref NextScroll();
         if (active)
         {
             DrawTraitList(content, ref scroll, traits, showChance: false);
@@ -381,7 +381,7 @@ public class BackstoryTab : EditTab
         Widgets.DrawBoxSolidWithOutline(content, Color.black * 0.2f, Color.white * 0.3f);
         content = content.ExpandedBy(-2);
 
-        ref Vector2 scroll = ref scrolls[scrollIndex++];
+        ref Vector2 scroll = ref NextScroll();
         if (active)
         {
             DrawTraitList(content, ref scroll, traits, showChance: true);

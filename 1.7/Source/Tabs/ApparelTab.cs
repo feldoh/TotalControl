@@ -168,41 +168,33 @@ public class ApparelTab : EditTab
 
     private void DrawApparelMoney(Rect rect, bool active, FloatRange defaultRange)
     {
-        DrawFloatRange(rect, active, ref Current.ApparelMoney, Current.Def.apparelMoney, ref buffers[bufferIndex++], ref buffers[bufferIndex++]);
+        DrawFloatRange(rect, active, ref Current.ApparelMoney, Current.Def.apparelMoney, ref NextBuffer(), ref NextBuffer());
     }
 
     private void DrawApparelTags(Rect rect, bool active, System.Collections.Generic.List<string> defaultTags)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.ApparelTags, Current.Def.apparelTags, DefCache.AllApparelTags);
+        DrawStringList(rect, active, ref NextScroll(), Current.ApparelTags, Current.Def.apparelTags, DefCache.AllApparelTags);
     }
 
     private void DrawDisallowedApparelTags(Rect rect, bool active)
     {
-        DrawStringList(rect, active, ref scrolls[scrollIndex++], Current.ApparelDisallowedTags, Current.Def.apparelDisallowTags, DefCache.AllApparelTags);
+        DrawStringList(rect, active, ref NextScroll(), Current.ApparelDisallowedTags, Current.Def.apparelDisallowTags, DefCache.AllApparelTags);
     }
 
     private void DrawApparelBlacklist(Rect rect, bool active, System.Collections.Generic.List<DefRef<ThingDef>> defaultList)
     {
-        DrawDefRefList(rect, active, ref scrolls[scrollIndex++], Current.ApparelBlacklist, null, DefCache.AllApparel);
+        DrawDefRefList(rect, active, ref NextScroll(), Current.ApparelBlacklist, null, DefCache.AllApparel);
     }
 
     private void DrawApparelMaterials(Rect rect, bool active, System.Collections.Generic.List<DefRef<ThingDef>> defaultList)
     {
         Rect listRect = DrawMaterialModeToggle(rect, ref Current.ApparelMaterialsBlocklist);
-        DrawDefRefList(listRect, active, ref scrolls[scrollIndex++], Current.ApparelMaterials, null, GenStuff.StuffDefs);
+        DrawDefRefList(listRect, active, ref NextScroll(), Current.ApparelMaterials, null, GenStuff.StuffDefs);
     }
 
     private void DrawRequiredApparel(Rect rect, bool active, System.Collections.Generic.List<DefRef<ThingDef>> _)
     {
-        DrawDefRefList(
-            rect,
-            active,
-            ref scrolls[scrollIndex++],
-            Current.ApparelRequired,
-            DefaultKind.apparelRequired,
-            DefCache.AllApparel,
-            warningFunc: RequiredApparelMaterialWarning
-        );
+        DrawDefRefList(rect, active, ref NextScroll(), Current.ApparelRequired, DefaultKind.apparelRequired, DefCache.AllApparel, warningFunc: RequiredApparelMaterialWarning);
     }
 
     private string RequiredApparelMaterialWarning(ThingDef item)

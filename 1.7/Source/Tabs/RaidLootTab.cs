@@ -30,6 +30,6 @@ public class RaidLootTab : EditTab
 
         Current.RaidLootValueFromPointsCurve ??= [];
         ui.GapLine();
-        DrawCurve(ui, ref Current.RaidLootValueFromPointsCurve, ref curvePointBuffers[curveIndex++]);
+        DrawCurve(ui, ref Current.RaidLootValueFromPointsCurve, ref NextCurveBuffer());
     }
 }

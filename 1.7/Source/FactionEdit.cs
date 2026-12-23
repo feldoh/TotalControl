@@ -498,13 +498,24 @@ public class FactionEdit : IExposable
 
             if ((global?.RenameDef ?? false) || (editor?.RenameDef ?? false))
             {
-                List<PawnKindEdit> stashedEdits = PawnKindEdit.RemoveActiveEdits(safeKind);
-                safeKind.defName = GetNewNameForPawnKind(kind, def);
-                if (stashedEdits != null)
-                    PawnKindEdit.SetActiveEdits(safeKind, stashedEdits);
-                PawnKindEdit.RecordReplacement(kind, safeKind);
-                if (updateDefDatabase)
-                    DefDatabase<PawnKindDef>.Add(safeKind);
+                // Renaming mutates defName in place, so safeKind must be an owned clone:
+                // - WildMan/CreepJoiner kinds are returned un-cloned by CloningUtility
+                //   (no type-preserving clone available) and must never be renamed.
+                // - A ReplaceWith target is a shared DefDatabase def; clone it first
+                //   (moving the active-edit registrations made on the discarded clone).
+                bool canRename = safeKind != PawnKindDefOf.WildMan && safeKind is not CreepJoinerFormKindDef;
+                if (canRename)
+                {
+                    List<PawnKindEdit> stashedEdits = PawnKindEdit.RemoveActiveEdits(safeKind);
+                    if (editor?.ReplaceWith != null && safeKind == editor.ReplaceWith)
+                        safeKind = CloningUtility.Clone(safeKind);
+                    safeKind.defName = GetNewNameForPawnKind(kind, def);
+                    if (stashedEdits != null)
+                        PawnKindEdit.SetActiveEdits(safeKind, stashedEdits);
+                    PawnKindEdit.RecordReplacement(kind, safeKind);
+                    if (updateDefDatabase)
+                        DefDatabase<PawnKindDef>.Add(safeKind);
+                }
             }
             if (kind != safeKind)
                 ReplaceKind(def, kind, safeKind);

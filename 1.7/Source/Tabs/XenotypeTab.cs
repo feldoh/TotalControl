@@ -90,7 +90,7 @@ public class XenotypeTab : EditTab
         Widgets.DrawBoxSolidWithOutline(content, Color.black * 0.2f, Color.white * 0.3f);
         content = content.ExpandedBy(-2);
 
-        ref Vector2 scroll = ref scrolls[scrollIndex++];
+        ref Vector2 scroll = ref NextScroll();
         if (active)
         {
             Widgets.BeginScrollView(content, ref scroll, new Rect(0, 0, 100, 320 * edits.Count - 10));
@@ -168,7 +168,7 @@ public class XenotypeTab : EditTab
             Widgets.CheckboxLabeled(forceActiveRect, "FactionLoadout_ForceActive".Translate(), ref item.forceActive);
             Rect geneChanceRect = new(area.x + 10, area.y + 100, area.width - 10, 30);
             Widgets.Label(geneChanceRect.LeftPart(0.7f), "FactionLoadout_ChanceToApply".Translate(item.chance.ToStringPercent()));
-            Widgets.TextFieldPercent(geneChanceRect.RightPart(0.29f), ref item.chance, ref buffers[bufferIndex++]);
+            Widgets.TextFieldPercent(geneChanceRect.RightPart(0.29f), ref item.chance, ref NextBuffer());
             tempUI.Gap(3);
         }
     }

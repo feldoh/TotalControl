@@ -200,7 +200,7 @@ public class GeneralTab : EditTab
     {
         if (active)
         {
-            ref string minAgeBuffer = ref buffers[bufferIndex++];
+            ref string minAgeBuffer = ref NextBuffer();
             int minGenerationAge = Current.MinGenerationAge.GetValueOrDefault(Current.Def.minGenerationAge);
             minAgeBuffer ??= minGenerationAge.ToString();
             Widgets.IntEntry(rect, ref minGenerationAge, ref minAgeBuffer);
@@ -217,7 +217,7 @@ public class GeneralTab : EditTab
     {
         if (active)
         {
-            ref string maxAgeBuffer = ref buffers[bufferIndex++];
+            ref string maxAgeBuffer = ref NextBuffer();
             int maxGenerationAge = Current.MaxGenerationAge.GetValueOrDefault(Current.Def.maxGenerationAge);
             maxAgeBuffer ??= maxGenerationAge.ToString();
             Widgets.IntEntry(rect, ref maxGenerationAge, ref maxAgeBuffer);
