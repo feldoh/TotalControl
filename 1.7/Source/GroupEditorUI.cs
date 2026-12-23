@@ -222,13 +222,13 @@ public class GroupEditorUI : Window
         {
             int idx = _pendingDeleteIndex;
             groups.RemoveAt(idx);
+            // Rebuild shifted indices instead of mutating the set while moving entries:
+            // with unordered HashSet iteration, a shifted entry can collide with one
+            // still waiting to be moved and collapse surviving expanded groups.
             _expanded.Remove(idx);
-            List<int> above = _expanded.Where(x => x > idx).ToList();
-            foreach (int a in above)
-            {
-                _expanded.Remove(a);
-                _expanded.Add(a - 1);
-            }
+            HashSet<int> shifted = _expanded.Where(x => x > idx).Select(x => x - 1).ToHashSet();
+            _expanded.RemoveWhere(x => x > idx);
+            _expanded.UnionWith(shifted);
 
             _numBuffers.Clear(); // indices have shifted, drop stale buffers
         }

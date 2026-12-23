@@ -17,9 +17,10 @@ public class GiddyUpFactionDialog : Window
     private readonly FactionEdit _edit;
     private Vector2 _scrollPos;
 
-    // Buffer strings for weight TextFieldNumeric
-    private string _wildWeightBuf = "";
-    private string _nonWildWeightBuf = "";
+    // Buffer strings for weight TextFieldNumeric. Null (not "") so DrawWeightRow
+    // initializes them from the saved value on first draw.
+    private string _wildWeightBuf;
+    private string _nonWildWeightBuf;
 
     // Cached values read from the FactionDef's existing FactionRestrictions extension (if any)
     private bool _defaultsRead;

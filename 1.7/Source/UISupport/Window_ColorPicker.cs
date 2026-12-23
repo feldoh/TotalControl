@@ -19,6 +19,12 @@ public class Window_ColorPicker : Dialog_ColorPickerBase
     private float _lastTexS = -1f;
     private bool _draggingBrightness;
 
+    // Last h/s seen at non-zero brightness. Black has no hue/saturation, so keeping
+    // them lets dragging brightness back up restore the selected color.
+    private float _retainedH;
+    private float _retainedS;
+    private bool _hasRetainedHS;
+
     // Extra height for the brightness slider row
     private const float SliderRowHeight = 50f;
 
@@ -61,6 +67,18 @@ public class Window_ColorPicker : Dialog_ColorPickerBase
     private void DrawBrightnessSlider(Rect area)
     {
         Color.RGBToHSV(color, out float h, out float s, out float v);
+        if (v > 0f)
+        {
+            _retainedH = h;
+            _retainedS = s;
+            _hasRetainedHS = true;
+        }
+        else if (_hasRetainedHS)
+        {
+            // Fully dark: RGBToHSV reports h=0,s=0; keep the previous hue/saturation.
+            h = _retainedH;
+            s = _retainedS;
+        }
 
         // Label on the left
         const float labelWidth = 80f;
