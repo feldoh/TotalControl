@@ -138,7 +138,9 @@ public static class PawnListDrawer
 
                 string newWbuf = Widgets.TextField(weightField, wbuf);
                 numBuffers[(groupIndex, entryBufKey)] = newWbuf;
-                if (float.TryParse(newWbuf, out float parsedW))
+                // NaN/Infinity parse successfully but are invalid weights:
+                // reject them and retain the previous value.
+                if (float.TryParse(newWbuf, out float parsedW) && float.IsFinite(parsedW))
                     entry.SelectionWeight = Mathf.Max(0.01f, parsedW);
 
                 // Remove button

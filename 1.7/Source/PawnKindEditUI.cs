@@ -86,14 +86,17 @@ public class PawnKindEditUI : Window
         Widgets.Label(titleArea, title);
 
         Rect tabRect = inRect;
-        float tabRows = (float)Math.Ceiling(tabs.Count / 5f);
+        // Columns are derived from the available width (each tab slot is 150px) so
+        // the last tab is never positioned outside the visible content on narrow windows.
+        int columns = Mathf.Max(1, Mathf.FloorToInt(inRect.width / 150f));
+        float tabRows = (float)Math.Ceiling(tabs.Count / (float)columns);
         tabRect.height = tabRows * 50 + 50;
         tabRect.y += 50;
 
         for (int i = 0; i < tabs.Count; i++)
         {
-            float row = (float)Math.Floor(i / 5f);
-            if (row > 0 && i % 5 == 0)
+            float row = (float)Math.Floor(i / (float)columns);
+            if (row > 0 && i % columns == 0)
             {
                 tabRect.ExpandedBy(0, 50f);
                 tabRect.yMin += 50;
@@ -102,7 +105,7 @@ public class PawnKindEditUI : Window
             Rect button = tabRect;
             button.height = 40;
             button.width = 140;
-            button.x += 150 * (i - 5 * row);
+            button.x += 150 * (i % columns);
 
             Tab tab = tabs[i];
             Color bg = selectedTab == i ? new Color32(49, 82, 133, 255) : new Color(0.2f, 0.2f, 0.2f, 1f);

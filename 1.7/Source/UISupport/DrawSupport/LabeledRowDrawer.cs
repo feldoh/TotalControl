@@ -68,6 +68,8 @@ public static class LabeledRowDrawer
         GUI.color = Color.white;
         TooltipHandler.TipRegion(tipRect, tooltip);
 
-        return float.TryParse(buf, out float parsed) ? Mathf.Max(min, parsed) : value;
+        // NaN/Infinity parse successfully but are not valid gameplay values:
+        // reject them (and keep the previous value) rather than clamping.
+        return float.TryParse(buf, out float parsed) && float.IsFinite(parsed) ? Mathf.Max(min, parsed) : value;
     }
 }

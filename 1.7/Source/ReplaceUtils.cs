@@ -45,15 +45,25 @@ public static class ReplaceUtils
             else
             {
                 PawnInventoryOption vanilla = maybe.ConvertToVanilla();
-                if (vanilla.subOptionsTakeAll != null)
+                if (vanilla.thingDef != null)
                 {
+                    // An item-bearing root contributes its item (and children) as one subtree;
+                    // copying only its child lists would silently drop the item.
                     inv.subOptionsTakeAll ??= new List<PawnInventoryOption>();
-                    inv.subOptionsTakeAll.AddRange(vanilla.subOptionsTakeAll);
+                    inv.subOptionsTakeAll.Add(vanilla);
                 }
-                if (vanilla.subOptionsChooseOne != null)
+                else
                 {
-                    inv.subOptionsChooseOne ??= new List<PawnInventoryOption>();
-                    inv.subOptionsChooseOne.AddRange(vanilla.subOptionsChooseOne);
+                    if (vanilla.subOptionsTakeAll != null)
+                    {
+                        inv.subOptionsTakeAll ??= new List<PawnInventoryOption>();
+                        inv.subOptionsTakeAll.AddRange(vanilla.subOptionsTakeAll);
+                    }
+                    if (vanilla.subOptionsChooseOne != null)
+                    {
+                        inv.subOptionsChooseOne ??= new List<PawnInventoryOption>();
+                        inv.subOptionsChooseOne.AddRange(vanilla.subOptionsChooseOne);
+                    }
                 }
             }
         }
