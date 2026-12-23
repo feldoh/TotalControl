@@ -41,6 +41,9 @@ public static class OverrideDrawSupport
         {
             field = active ? null : defaultValue;
             active = !active;
+            // Toggling shifts later fields' buffer indices; reset so stale text
+            // from a shifted field can't overwrite another field's value.
+            resetBuffers();
         }
 
         if (hasPaste)
@@ -103,6 +106,9 @@ public static class OverrideDrawSupport
         {
             field = active ? null : defaultValue;
             active = !active;
+            // Toggling shifts later fields' buffer indices; reset so stale text
+            // from a shifted field can't overwrite another field's value.
+            resetBuffers();
         }
 
         if (hasPaste)
@@ -179,6 +185,8 @@ public static class OverrideDrawSupport
             }
 
             active = !active;
+            // Toggling shifts later fields' buffer indices (see struct overload).
+            resetBuffers();
         }
 
         if (hasPaste)

@@ -110,8 +110,14 @@ public class PawnKindEditUI : Window
                 Current,
                 () =>
                 {
-                    if (selectedTab >= 0 && selectedTab < tabs.Count && tabs[selectedTab] is EditTab et)
-                        et.ResetBuffers();
+                    // Paste All changes fields on every tab; reset all of them so stale
+                    // pre-paste numeric text can't overwrite pasted values when other
+                    // tabs are drawn again.
+                    foreach (Tab t in tabs)
+                    {
+                        if (t is EditTab et)
+                            et.ResetBuffers();
+                    }
                 }
             );
 

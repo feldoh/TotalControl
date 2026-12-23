@@ -54,10 +54,20 @@ public class FactionEdit : IExposable
 
     public static PawnKindDef GetReplacementForPawnKind(FactionDef faction, PawnKindDef original)
     {
+        if (original == null)
+            return null;
         if (original == PawnKindDefOf.WildMan)
             faction = Preset.SpecialWildManFaction;
+        else if (faction == null && original is CreepJoinerFormKindDef)
+            faction = Preset.SpecialCreepjoinerFaction;
+        else if (faction == null)
+            // Factionless spawns request the original kind directly, bypassing any
+            // faction's spawn groups; route them to the synthetic faction's clones.
+            // Preview replacements are keyed by the preview clone instance, so they
+            // stay isolated from gameplay lookups by the original synthetic def.
+            faction = Preset.SpecialFactionlessPawnsFaction;
         factionSpecificPawnKindReplacements.TryGetValue((faction, original), out PawnKindDef replacement);
-        ModCore.Debug($"Found replacement for {original.defName} in {faction.defName}: {replacement?.defName ?? "<null>"}");
+        ModCore.Debug($"Found replacement for {original.defName} in {faction?.defName ?? "<null>"}: {replacement?.defName ?? "<null>"}");
         return replacement ?? original;
     }
 
@@ -395,7 +405,10 @@ public class FactionEdit : IExposable
 
     public PawnKindEdit GetEditFor(PawnKindDef def)
     {
-        return def == null ? null : Enumerable.FirstOrDefault(KindEdits, edit => edit.AppliesTo(def));
+        // Specific edits only: the global edit is applied separately in Apply() (and
+        // returned by GetGlobalEditor), so matching it here would apply it twice and
+        // block adding a specific override for the kind.
+        return def == null ? null : Enumerable.FirstOrDefault(KindEdits, edit => !edit.IsGlobal && edit.AppliesTo(def));
     }
 
     public bool HasGlobalEditor()
@@ -418,7 +431,11 @@ public class FactionEdit : IExposable
         //    def.apparelStuffFilter = ApparelStuffFilter;
 
         def = EnsureOriginal(def);
-        ActiveFactionEdits[def.defName] = this;
+        // Register only for real application (updateDefDatabase == false marks editor
+        // previews, which reuse the real defName on a clone and must not overwrite the
+        // active preset's registration for real factions).
+        if (updateDefDatabase)
+            ActiveFactionEdits[def.defName] = this;
 
         // Apply group edits before discovering pawnkinds so that newly added
         // pawnkinds are visible to the rest of the Apply() pipeline.

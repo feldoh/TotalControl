@@ -67,7 +67,9 @@ public static class SpecificGearDrawer
         for (int i = 0; i < edits.Count; i++)
         {
             SpecRequirementEdit item = edits[i];
-            if (item?.Thing == null)
+            // Skip genuinely empty entries, but render unresolved ones (mod disabled)
+            // from ThingDefName so they keep their Remove/replace controls.
+            if (item == null || (item.Thing == null && item.ThingDefName == null))
                 continue;
 
             Rect area = ui.GetRect(140);
@@ -99,13 +101,23 @@ public static class SpecificGearDrawer
     {
         Rect icon = area;
         icon.width = icon.height = 64;
-        Widgets.DefIcon(icon, item.Thing, item.Material, thingStyleDef: item.Style, color: item.Color == default ? null : item.Color);
+        if (item.Thing != null)
+            Widgets.DefIcon(icon, item.Thing, item.Material, thingStyleDef: item.Style, color: item.Color == default ? null : item.Color);
 
         Rect label = icon;
         label.x += 70;
         label.y += 14;
         label.width = 225;
-        Widgets.LabelFit(label, $"<b>{item.Thing.LabelCap}</b>");
+        if (item.Thing != null)
+        {
+            Widgets.LabelFit(label, $"<b>{item.Thing.LabelCap}</b>");
+        }
+        else
+        {
+            GUI.color = Color.grey;
+            Widgets.LabelFit(label, $"<b>{item.ThingDefName}</b> <color=grey>({"FactionLoadout_Missing".Translate()})</color>");
+            GUI.color = Color.white;
+        }
     }
 
     /// <returns>True if the item was removed from the list.</returns>
@@ -133,13 +145,16 @@ public static class SpecificGearDrawer
 
         if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && Mouse.IsOver(defSel))
         {
-            if (Verse.Current.ProgramState == ProgramState.Playing)
+            if (item.Thing != null)
             {
-                Find.WindowStack.Add(new Dialog_InfoCard(item.Thing));
-            }
-            else
-            {
-                Find.WindowStack.Add(new Dialog_ApparelInfo(item.Thing));
+                if (Verse.Current.ProgramState == ProgramState.Playing)
+                {
+                    Find.WindowStack.Add(new Dialog_InfoCard(item.Thing));
+                }
+                else
+                {
+                    Find.WindowStack.Add(new Dialog_ApparelInfo(item.Thing));
+                }
             }
             Event.current.Use();
         }
@@ -178,8 +193,10 @@ public static class SpecificGearDrawer
         {
             Widgets.Label(material, "FactionLoadout_Gear_Material".Translate());
         }
-        else
+        else if (item.Thing != null)
         {
+            // Only clear for resolved things that can't take stuff; for unresolved
+            // things the preserved MaterialDefName must survive the draw.
             item.Material = null;
         }
 
@@ -236,7 +253,7 @@ public static class SpecificGearDrawer
         style.x += 68;
 
         bool canHaveStyle = item.Thing != null && item.Thing.CanBeStyled();
-        if (!canHaveStyle)
+        if (!canHaveStyle && item.Thing != null)
             item.Style = null;
 
         if (item.Style != null)
@@ -268,7 +285,7 @@ public static class SpecificGearDrawer
         {
             Widgets.CheckboxLabeled(biocode, "FactionLoadout_Gear_Biocode".Translate(), ref item.Biocode);
         }
-        else
+        else if (item.Thing != null)
         {
             item.Biocode = false;
         }
@@ -302,7 +319,7 @@ public static class SpecificGearDrawer
                 item.Quality = null;
             }
         }
-        else if (!canDoQuality)
+        else if (!canDoQuality && item.Thing != null)
         {
             item.Quality = null;
         }
@@ -369,7 +386,7 @@ public static class SpecificGearDrawer
                     item.Color = default;
             }
         }
-        else
+        else if (item.Thing != null)
         {
             item.Color = default;
         }

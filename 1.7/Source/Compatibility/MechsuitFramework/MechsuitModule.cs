@@ -109,10 +109,15 @@ public class MechsuitModule : ITotalControlModule
             }
         }
 
-        if (coreApparel is not { Count: > 0 })
+        // A kind that already has ModExtForceApparelGen (e.g. it uses the framework's
+        // default core apparel) has no SpecificApparel edits, but a StructurePointRange
+        // override must still reach the existing extension below.
+        ModExtForceApparelGen existing = def.GetModExtension<ModExtForceApparelGen>();
+        if (coreApparel is not { Count: > 0 } && existing == null)
             return;
 
-        coreApparel = coreApparel.Distinct().ToList();
+        if (coreApparel is { Count: > 0 })
+            coreApparel = coreApparel.Distinct().ToList();
 
         // Resolve structure point range: specific edit > global > def default > (0.9, 1)
         MechsuitData data = GetData(edit);
@@ -120,7 +125,6 @@ public class MechsuitModule : ITotalControlModule
         FloatRange spRange = data?.StructurePointRange ?? globalData?.StructurePointRange ?? MechsuitUI.ReadDefStructurePointRange(def) ?? new FloatRange(0.9f, 1f);
 
         // If the def already has a ModExtForceApparelGen, just update the structure point range.
-        ModExtForceApparelGen existing = def.GetModExtension<ModExtForceApparelGen>();
         if (existing != null)
         {
             if (data?.StructurePointRange != null || globalData?.StructurePointRange != null)

@@ -6,7 +6,7 @@
         <RootNamespace>FactionLoadout</RootNamespace>
         <AssemblyName>FactionLoadout</AssemblyName>
         <OutputPath>../Assemblies/</OutputPath>
-        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
         <GenerateDependencyFile>false</GenerateDependencyFile>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 

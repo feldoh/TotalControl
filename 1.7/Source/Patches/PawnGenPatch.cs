@@ -143,9 +143,11 @@ public static class PawnGenRequestKindPatch
     [HarmonyPostfix]
     public static void Postfix(ref PawnKindDef __result, PawnGenerationRequest __instance)
     {
-        if (__result == null || __instance.Faction == null)
+        if (__result == null)
             return;
-        __result = FactionEdit.GetReplacementForPawnKind(__instance.Faction.def, __result);
+        // Null faction: GetReplacementForPawnKind routes WildMan/CreepJoiner/factionless
+        // requests to their synthetic factions' replacements.
+        __result = FactionEdit.GetReplacementForPawnKind(__instance.Faction?.def, __result);
     }
 }
 

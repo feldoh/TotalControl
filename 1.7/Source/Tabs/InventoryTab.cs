@@ -68,7 +68,9 @@ public class InventoryTab : EditTab
         Rect defRect = ui.GetRect(28);
         bool delete = false;
 
-        if (part.Thing != null)
+        // Render unresolved items (mod disabled, ThingDefName preserved) as well as
+        // resolved ones; only true container nodes (no thing, no name) skip the row.
+        if (part.Thing != null || part.ThingDefName != null)
         {
             Rect delRect = defRect;
             delRect.width = 48;
@@ -84,7 +86,16 @@ public class InventoryTab : EditTab
             if (isChildOfAll || isChildOfOne)
                 defRect.xMin += 100;
             defRect.width = 240;
-            Widgets.DefLabelWithIcon(defRect, part.Thing);
+            if (part.Thing != null)
+            {
+                Widgets.DefLabelWithIcon(defRect, part.Thing);
+            }
+            else
+            {
+                GUI.color = Color.grey;
+                Widgets.Label(defRect, $"{part.ThingDefName} ({"FactionLoadout_Missing".Translate()})");
+                GUI.color = Color.white;
+            }
             if (Widgets.ButtonInvisible(defRect))
             {
                 List<MenuItemBase> items = CustomFloatMenu.MakeItems(

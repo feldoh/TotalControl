@@ -17,9 +17,10 @@ public static class CombatExtendedUI
 
     // --- UI-state text buffers ---
     // TextFieldNumeric requires caller-owned string buffers that persist across frames.
-    // We use an indexed array (reset to index 0 each draw, cleared when the active CE edit changes
-    private static readonly string[] _textBufs = new string[128];
-    private static int _textBufIdx;
+    // Buffers are keyed by field identity (fixed keys for singleton rows, entry-object
+    // hash for list rows) rather than draw order, so removing a row or toggling a
+    // section can't shift later fields onto stale buffers. Cleared when the CE edit changes.
+    private static readonly Dictionary<string, string> _textBufs = new();
     private static CEData _lastCEData;
 
     private static void BeginDraw(CEData data)
@@ -27,10 +28,21 @@ public static class CombatExtendedUI
         if (!ReferenceEquals(data, _lastCEData))
         {
             _lastCEData = data;
-            System.Array.Clear(_textBufs, 0, _textBufs.Length);
+            _textBufs.Clear();
         }
+    }
 
-        _textBufIdx = 0;
+    private static string GetBuf(string key) => _textBufs.TryGetValue(key, out string buf) ? buf : null;
+
+    private static void SetBuf(string key, string buf) => _textBufs[key] = buf;
+
+    private static void DrawFloatRangeRowKeyed(Listing_Standard ui, string label, ref FloatRange? field, float minLimit, float maxLimit, FloatRange defaultSeed, string keyPrefix)
+    {
+        string minBuf = GetBuf(keyPrefix + ".min");
+        string maxBuf = GetBuf(keyPrefix + ".max");
+        UIHelpers.DrawFloatRangeRow(ui, label, ref field, minLimit, maxLimit, defaultSeed, ref minBuf, ref maxBuf);
+        SetBuf(keyPrefix + ".min", minBuf);
+        SetBuf(keyPrefix + ".max", maxBuf);
     }
 
     public static void DrawTab(Listing_Standard ui, PawnKindEdit edit, PawnKindDef defaultKind)
@@ -147,17 +159,14 @@ public static class CombatExtendedUI
     private static void DrawMagazineCountRow(Listing_Standard ui, CEData data, LoadoutPropertiesExtension defExt)
     {
         FloatRange defVal = defExt?.primaryMagazineCount ?? FloatRange.Zero;
-        int magMin = _textBufIdx++,
-            magMax = _textBufIdx++;
-        UIHelpers.DrawFloatRangeRow(
+        DrawFloatRangeRowKeyed(
             ui,
             "FactionLoadout_CE_PrimaryMagazineCount".Translate(),
             ref data.PrimaryMagazineCount,
             0f,
             99f,
             defVal != FloatRange.Zero ? defVal : new FloatRange(1f, 3f),
-            ref _textBufs[magMin],
-            ref _textBufs[magMax]
+            "primaryMagazineCount"
         );
     }
 
@@ -227,9 +236,10 @@ public static class CombatExtendedUI
             Rect removeRect = row.RightPart(0.22f);
 
             float chance = entry.Chance;
-            int chanceSlot = _textBufIdx++;
-            _textBufs[chanceSlot] ??= chance.ToString("F2");
-            Widgets.TextFieldNumeric(chanceField, ref chance, ref _textBufs[chanceSlot], 0f, 999f);
+            string chanceKey = $"wac:{entry.GetHashCode()}";
+            string chanceBuf = GetBuf(chanceKey) ?? chance.ToString("F2");
+            Widgets.TextFieldNumeric(chanceField, ref chance, ref chanceBuf, 0f, 999f);
+            SetBuf(chanceKey, chanceBuf);
             entry.Chance = chance;
 
             if (Widgets.ButtonText(removeRect, "FactionLoadout_Clear".Translate()))
@@ -384,9 +394,10 @@ public static class CombatExtendedUI
                 Text.Anchor = TextAnchor.UpperLeft;
 
                 float chance = choice.Chance;
-                int choiceSlot = _textBufIdx++;
-                _textBufs[choiceSlot] ??= chance.ToString("F2");
-                Widgets.TextFieldNumeric(row.LeftPart(0.77f).RightPart(0.15f), ref chance, ref _textBufs[choiceSlot], 0f, 999f);
+                string choiceKey = $"wacChoice:{choice.GetHashCode()}";
+                string choiceBuf = GetBuf(choiceKey) ?? chance.ToString("F2");
+                Widgets.TextFieldNumeric(row.LeftPart(0.77f).RightPart(0.15f), ref chance, ref choiceBuf, 0f, 999f);
+                SetBuf(choiceKey, choiceBuf);
                 choice.Chance = chance;
 
                 if (Widgets.ButtonText(row.RightPart(0.21f), "FactionLoadout_Clear".Translate()))
@@ -448,17 +459,14 @@ public static class CombatExtendedUI
     private static void DrawShieldMoneyRow(Listing_Standard ui, CEData data, LoadoutPropertiesExtension defExt)
     {
         FloatRange defVal = defExt?.shieldMoney ?? FloatRange.Zero;
-        int shieldMin = _textBufIdx++,
-            shieldMax = _textBufIdx++;
-        UIHelpers.DrawFloatRangeRow(
+        DrawFloatRangeRowKeyed(
             ui,
             "FactionLoadout_CE_ShieldMoney".Translate(),
             ref data.ShieldMoney,
             0f,
             99999f,
             defVal != FloatRange.Zero ? defVal : new FloatRange(100f, 500f),
-            ref _textBufs[shieldMin],
-            ref _textBufs[shieldMax]
+            "shieldMoney"
         );
     }
 
@@ -708,31 +716,25 @@ public static class CombatExtendedUI
             ui.Gap(4f);
         }
 
-        int smMin = _textBufIdx++,
-            smMax = _textBufIdx++;
-        UIHelpers.DrawFloatRangeRow(
+        DrawFloatRangeRowKeyed(
             ui,
             prefix + "FactionLoadout_CE_SidearmMoney".Translate(),
             ref s.SidearmMoney,
             0f,
             99999f,
             new FloatRange(100f, 500f),
-            ref _textBufs[smMin],
-            ref _textBufs[smMax]
+            $"sidearm:{s.GetHashCode()}.money"
         );
         ui.Gap(2f);
 
-        int mcMin = _textBufIdx++,
-            mcMax = _textBufIdx++;
-        UIHelpers.DrawFloatRangeRow(
+        DrawFloatRangeRowKeyed(
             ui,
             prefix + "FactionLoadout_CE_MagazineCount".Translate(),
             ref s.MagazineCount,
             0f,
             99f,
             new FloatRange(1f, 3f),
-            ref _textBufs[mcMin],
-            ref _textBufs[mcMax]
+            $"sidearm:{s.GetHashCode()}.magazineCount"
         );
         ui.Gap(2f);
 
@@ -775,17 +777,14 @@ public static class CombatExtendedUI
 
             ui.Gap(2f);
 
-            int acMin = _textBufIdx++,
-                acMax = _textBufIdx++;
-            UIHelpers.DrawFloatRangeRow(
+            DrawFloatRangeRowKeyed(
                 ui,
                 "  " + "FactionLoadout_CE_AttachmentCount".Translate(),
                 ref att.AttachmentCount,
                 0f,
                 99f,
                 new FloatRange(1f, 2f),
-                ref _textBufs[acMin],
-                ref _textBufs[acMax]
+                $"attachment:{att.GetHashCode()}.count"
             );
             ui.Gap(2f);
 
