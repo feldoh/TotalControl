@@ -491,12 +491,17 @@ public class FactionEdit : IExposable
         {
             PawnKindDef kind = PawnKindEdit.NormaliseDef(fkind);
             PawnKindEdit editor = GetEditFor(kind);
-            PawnKindDef safeKind = global != null || editor != null ? CloningUtility.Clone(kind) : kind;
+            // A missing specific editor does not force xenotypes, so the faction's
+            // xenotype override applies to every humanlike kind (unless the edit forces
+            // its own). Such kinds must also be cloned first: writing the override into
+            // a shared original would corrupt the live def.
+            bool applyFactionXenotypes = ModsConfig.BiotechActive && (xenotypeChancesByDef?.Count ?? 0) >= 1 && editor?.ForceSpecificXenos != true;
+            PawnKindDef safeKind = global != null || editor != null || (applyFactionXenotypes && kind.RaceProps.Humanlike) ? CloningUtility.Clone(kind) : kind;
             global?.Apply(safeKind, null);
             if (editor?.Apply(safeKind, global) is { } newKind && newKind != safeKind)
                 safeKind = newKind;
 
-            if (ModsConfig.BiotechActive && (xenotypeChancesByDef?.Count ?? 0) >= 1 && (!editor?.ForceSpecificXenos ?? false) && safeKind.RaceProps.Humanlike)
+            if (applyFactionXenotypes && safeKind.RaceProps.Humanlike)
             {
                 safeKind.xenotypeSet ??= new XenotypeSet();
                 safeKind.xenotypeSet.xenotypeChances ??= [];

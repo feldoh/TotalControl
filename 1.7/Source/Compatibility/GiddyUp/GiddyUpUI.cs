@@ -56,12 +56,23 @@ public static class GiddyUpUI
         // Read existing defaults from the def's CustomMounts extension (if any)
         ReadDefaults(defaultKind, out int? defMountChance, out Dictionary<PawnKindDef, int> defPossibleMounts);
 
-        // --- Disable Mounts checkbox ---
+        // --- Mounts tri-state button: inherit -> disabled -> enabled -> inherit ---
+        // A plain checkbox could only store true/null, so a specific kind could never
+        // force mounts back on when the global edit disables them.
         Rect disableRow = ui.GetRect(Text.LineHeight + 4);
-        bool disableMounts = data.DisableMounts ?? false;
-        Widgets.CheckboxLabeled(disableRow, "GU_DisableMounts".Translate(), ref disableMounts);
+        string mountsStateLabel =
+            data.DisableMounts == null ? "GU_MountsInherit".Translate()
+            : data.DisableMounts == true ? "GU_DisableMounts".Translate()
+            : "GU_MountsEnabled".Translate();
+        if (Widgets.ButtonText(disableRow, mountsStateLabel))
+        {
+            data.DisableMounts =
+                data.DisableMounts == null ? true
+                : data.DisableMounts == true ? false
+                : (bool?)null;
+        }
         TooltipHandler.TipRegion(disableRow, "GU_DisableMounts_Tip".Translate().ToString());
-        data.DisableMounts = disableMounts ? true : (bool?)null;
+        bool disableMounts = data.DisableMounts == true;
 
         ui.GapLine();
 

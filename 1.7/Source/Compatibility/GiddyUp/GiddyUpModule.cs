@@ -70,15 +70,22 @@ public class GiddyUpModule : ITotalControlModule
         // Scribe_Values doesn't handle Nullable<int> reliably, so use -1 as sentinel for "no override".
         int mountChanceRaw = data.MountChance ?? -1;
         Dictionary<string, int> mounts = data.PossibleMounts;
-        bool disableMounts = data.DisableMounts ?? false;
+        // Tri-state: "disableMounts" keeps the old format (true = disabled); explicit
+        // "mountsEnabledExplicit" preserves an intentional false so it survives save.
+        bool disableMounts = data.DisableMounts == true;
+        bool mountsEnabledExplicit = data.DisableMounts == false;
 
         Scribe_Values.Look(ref mountChanceRaw, "mountChance", -1);
         Scribe_Collections.Look(ref mounts, "possibleMounts", LookMode.Value, LookMode.Value);
         Scribe_Values.Look(ref disableMounts, "disableMounts", false);
+        Scribe_Values.Look(ref mountsEnabledExplicit, "mountsEnabledExplicit", false);
 
         data.MountChance = mountChanceRaw >= 0 ? mountChanceRaw : null;
         data.PossibleMounts = mounts;
-        data.DisableMounts = disableMounts ? true : null;
+        data.DisableMounts =
+            disableMounts ? true
+            : mountsEnabledExplicit ? (bool?)false
+            : null;
 
         // Clean up empty data to avoid cluttering saved XML
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -130,6 +137,11 @@ public class GiddyUpModule : ITotalControlModule
         else if (mountChance != null)
         {
             GiddyUpReflection.MountChanceField.SetValue(extension, mountChance.Value);
+        }
+        else if (disableMounts == false)
+        {
+            // Explicit enable: clear a -1 the global edit may already have written.
+            GiddyUpReflection.MountChanceField.SetValue(extension, 0);
         }
 
         if (possibleMounts is not { Count: > 0 })

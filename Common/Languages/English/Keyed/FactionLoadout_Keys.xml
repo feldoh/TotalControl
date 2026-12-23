@@ -150,6 +150,8 @@
     <FactionLoadout_AddMount>Add mount...</FactionLoadout_AddMount>
     <FactionLoadout_ClearMounts>Clear all mounts</FactionLoadout_ClearMounts>
     <GU_DisableMounts>Disable Mounts</GU_DisableMounts>
+    <GU_MountsInherit>Mounts: Inherit</GU_MountsInherit>
+    <GU_MountsEnabled>Mounts: Enabled</GU_MountsEnabled>
     <GU_DisableMounts_Tip>Forces this pawnkind to never spawn with a mount, overriding GiddyUp's faction mount chance. Use this instead of setting chance to 0%.</GU_DisableMounts_Tip>
     <GU_MountChance>Mount Chance</GU_MountChance>
     <GU_MountChanceValue>Mount Chance: {0}%</GU_MountChanceValue>

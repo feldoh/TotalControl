@@ -637,7 +637,9 @@ public class FactionEditUI : Window
             items,
             raw =>
             {
-                PawnKindDef k = raw.GetPayload<PawnKindDef>();
+                // Normalize: the list may contain runtime _TCCln_ clones whose names
+                // don't exist when presets load at the next startup.
+                PawnKindDef k = PawnKindEdit.NormaliseDef(raw.GetPayload<PawnKindDef>());
                 Current.BasicMemberKind = k != null ? new DefRef<PawnKindDef>(k) : new DefRef<PawnKindDef>();
             }
         );
