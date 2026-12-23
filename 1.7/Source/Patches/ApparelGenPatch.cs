@@ -159,6 +159,11 @@ public static class ApparelGenPatch
             return;
 
         foreach (SpecRequirementEdit item in edit.SpecificApparel)
+        {
+            // Unresolved entries (mod disabled) stay in the saved config but must not
+            // participate in generation - a pool win on one would supply no garment.
+            if (item.Thing == null)
+                continue;
             switch (item.SelectionMode)
             {
                 case ApparelSelectionMode.AlwaysTake:
@@ -183,6 +188,7 @@ public static class ApparelGenPatch
                     Log.Warning($"Unknown selection mode '{item.SelectionMode} for '{item.Thing.LabelCap}'");
                     break;
             }
+        }
     }
 
     private static IEnumerable<SpecRequirementEdit> GetWhatToGive(Pawn pawn, AccumulatedApparelEdits edits)

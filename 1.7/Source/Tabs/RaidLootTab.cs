@@ -26,6 +26,7 @@ public class RaidLootTab : EditTab
         if (Widgets.ButtonText(overrideButtonRect, "FactionLoadout_FactionDefault".Translate()))
         {
             Current.RaidLootValueFromPointsCurve = new SimpleCurve(FactionEdit.TryGetOriginal(Current.ParentEdit?.Faction?.DefName)?.raidLootValueFromPointsCurve?.Points ?? []);
+            ResetBuffers();
         }
 
         Current.RaidLootValueFromPointsCurve ??= [];

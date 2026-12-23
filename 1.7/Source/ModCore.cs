@@ -144,13 +144,13 @@ public class ModCore : Mod
             prefix: new HarmonyMethod(typeof(PawnGenPatchRecruitable), nameof(PawnGenPatchRecruitable.Prefix))
         );
 
-        if (MySettings.PatchKindInRequests)
-        {
-            harmony.Patch(
-                AccessTools.PropertyGetter(typeof(PawnGenerationRequest), nameof(PawnGenerationRequest.KindDef)),
-                postfix: new HarmonyMethod(AccessTools.Method(typeof(PawnGenRequestKindPatch), nameof(PawnGenRequestKindPatch.Postfix)))
-            );
-        }
+        // Always patch: the postfix applies MySettings.PatchKindInRequests to regular
+        // faction requests, but synthetic (factionless/WildMan/CreepJoiner) routing must
+        // work regardless of that opt-in setting.
+        harmony.Patch(
+            AccessTools.PropertyGetter(typeof(PawnGenerationRequest), nameof(PawnGenerationRequest.KindDef)),
+            postfix: new HarmonyMethod(AccessTools.Method(typeof(PawnGenRequestKindPatch), nameof(PawnGenRequestKindPatch.Postfix)))
+        );
 
         harmony.Patch(
             AccessTools.Method(typeof(PlayDataLoader), nameof(PlayDataLoader.HotReloadDefs)),

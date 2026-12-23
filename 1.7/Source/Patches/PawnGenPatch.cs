@@ -145,8 +145,12 @@ public static class PawnGenRequestKindPatch
     {
         if (__result == null)
             return;
-        // Null faction: GetReplacementForPawnKind routes WildMan/CreepJoiner/factionless
-        // requests to their synthetic factions' replacements.
+        // Synthetic-kind routing (null faction, WildMan, CreepJoiner) is unconditional:
+        // those kinds bypass faction spawn groups, so without it their edits never apply.
+        // Regular faction requests respect the PatchKindInRequests opt-in.
+        bool synthetic = __instance.Faction == null || __result == PawnKindDefOf.WildMan || __result is CreepJoinerFormKindDef;
+        if (!synthetic && !MySettings.PatchKindInRequests)
+            return;
         __result = FactionEdit.GetReplacementForPawnKind(__instance.Faction?.def, __result);
     }
 }

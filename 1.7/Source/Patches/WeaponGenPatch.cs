@@ -103,6 +103,10 @@ public static class WeaponGenPatch
 
         foreach (var item in edit.SpecificWeapons)
         {
+            // Unresolved entries (mod disabled) stay in the saved config but must not
+            // participate in generation - a pool win on one would supply no weapon.
+            if (item.Thing == null)
+                continue;
             switch (item.SelectionMode)
             {
                 case ApparelSelectionMode.AlwaysTake:

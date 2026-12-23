@@ -262,8 +262,10 @@ namespace FactionLoadout
                         return;
                     foreach (PawnGenOption opt in list)
                     {
+                        // Normalize: after Apply(), makers reference cloned kinds while
+                        // the candidate scan below walks original DefDatabase entries.
                         if (opt.kind != null)
-                            inAnyFaction.Add(opt.kind);
+                            inAnyFaction.Add(PawnKindEdit.NormaliseDef(opt.kind));
                     }
                 }
 
@@ -279,12 +281,12 @@ namespace FactionLoadout
                 }
 
                 if (f.basicMemberKind != null)
-                    inAnyFaction.Add(f.basicMemberKind);
+                    inAnyFaction.Add(PawnKindEdit.NormaliseDef(f.basicMemberKind));
 
                 if (f.fixedLeaderKinds != null)
                 {
                     foreach (PawnKindDef k in f.fixedLeaderKinds)
-                        inAnyFaction.Add(k);
+                        inAnyFaction.Add(PawnKindEdit.NormaliseDef(k));
                 }
             }
 
@@ -299,11 +301,16 @@ namespace FactionLoadout
                     continue;
                 if (k is CreepJoinerFormKindDef)
                     continue;
-                if (inAnyFaction.Contains(k))
+                // Kinds associated with a faction via defaultFactionDef belong to that
+                // faction even when no spawn group references them.
+                if (k.defaultFactionDef != null)
+                    continue;
+                PawnKindDef original = PawnKindEdit.NormaliseDef(k);
+                if (original == null || inAnyFaction.Contains(original) || FactionlessPawnKindsSet.Contains(original))
                     continue;
 
-                FactionlessPawnKindsSet.Add(k);
-                options.Add(new PawnGenOption { kind = k });
+                FactionlessPawnKindsSet.Add(original);
+                options.Add(new PawnGenOption { kind = original });
             }
 
             SpecialFactionlessPawnsFaction.pawnGroupMakers = options.Count > 0 ? [new PawnGroupMaker { kindDef = PawnGroupKindDefOf.Combat, options = options }] : null;

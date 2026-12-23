@@ -53,7 +53,10 @@ public class Dialog_FactionLoadout : Window
         Listing_Standard ui = new Listing_Standard();
         try
         {
-            ui.Begin(scrollInner);
+            // Large layout height independent of the scroll bounds (as in PawnKindEditUI):
+            // when content grows beyond last frame's measured height mid-frame, a tight
+            // rect makes Listing_Standard wrap into a second column and clip the rest.
+            ui.Begin(new Rect(scrollInner.x, scrollInner.y, scrollInner.width, 1000000f));
 
             ui.Label("FactionLoadout_Settings_FactionPresetDesc".Translate());
             ui.GapLine();

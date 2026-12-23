@@ -18,7 +18,9 @@ public class ForcedHediff : IExposable, IDeepCopyable<ForcedHediff>
 
     public int PartsToHit()
     {
-        return maxPartsRange.max > 1 ? maxPartsRange.RandomInRange : maxParts;
+        // The legacy default range (1-1) means "use the single maxParts value".
+        // Any other explicit range - including 0-0 and 0-1 - is honoured as a range.
+        return maxPartsRange.min == 1 && maxPartsRange.max == 1 ? maxParts : maxPartsRange.RandomInRange;
     }
 
     public HediffDef HediffDef

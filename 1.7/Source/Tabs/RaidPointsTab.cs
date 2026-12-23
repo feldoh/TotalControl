@@ -36,6 +36,7 @@ public class RaidPointsTab : EditTab
             Current.RaidCommonalityFromPointsCurve = new SimpleCurve(
                 FactionEdit.TryGetOriginal(Current.ParentEdit?.Faction?.DefName)?.raidCommonalityFromPointsCurve?.Points ?? []
             );
+            ResetBuffers();
         }
 
         ui.GapLine();
@@ -52,6 +53,7 @@ public class RaidPointsTab : EditTab
             Current.MaxPawnCostPerTotalPointsCurve = new SimpleCurve(
                 FactionEdit.TryGetOriginal(Current.ParentEdit?.Faction?.DefName)?.maxPawnCostPerTotalPointsCurve?.Points ?? []
             );
+            ResetBuffers();
         }
 
         ui.GapLine();
