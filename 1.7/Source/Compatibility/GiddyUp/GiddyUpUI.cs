@@ -14,6 +14,9 @@ namespace TotalControlGiddyUpCompat;
 /// </summary>
 public static class GiddyUpUI
 {
+    // Persistent per-mount text buffers so intermediate input isn't discarded mid-edit.
+    private static readonly Dictionary<string, string> _mountWeightBufs = new();
+
     /// <summary>
     /// Read the existing CustomMounts extension from a PawnKindDef (if any).
     /// Returns the mount chance and possible mounts dictionary, or nulls if not present.
@@ -173,9 +176,13 @@ public static class GiddyUpUI
             Widgets.Label(row.LeftPart(0.4f), label);
 
             Rect weightRect = row.RightPart(0.55f).LeftPart(0.5f);
-            string buffer = value.ToString();
+            // Persistent buffer per mount key: recreating it from the parsed value each
+            // event would discard intermediate input while retyping.
+            string buffer = _mountWeightBufs.TryGetValue(key, out string stored) ? stored : null;
+            buffer ??= value.ToString();
             int weight = value;
             Widgets.TextFieldNumeric(weightRect, ref weight, ref buffer, 1, 9999);
+            _mountWeightBufs[key] = buffer;
             if (weight != value)
                 data.PossibleMounts[key] = weight;
 
@@ -185,7 +192,10 @@ public static class GiddyUpUI
         }
 
         if (toRemove != null)
+        {
             data.PossibleMounts.Remove(toRemove);
+            _mountWeightBufs.Remove(toRemove);
+        }
 
         ui.Gap(4);
 

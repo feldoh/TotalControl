@@ -125,5 +125,15 @@ public class PawnGroupMakerEdit : IExposable
         Scribe_Collections.Look(ref Traders, "traders", LookMode.Deep);
         Scribe_Collections.Look(ref Carriers, "carriers", LookMode.Deep);
         Scribe_Collections.Look(ref Guards, "guards", LookMode.Deep);
+
+        // Scribe assigns null for absent nodes, discarding the field initializers;
+        // normalize so consumers (TotalKindCount, GetAllKinds, the editor) are safe.
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            Options ??= [];
+            Traders ??= [];
+            Carriers ??= [];
+            Guards ??= [];
+        }
     }
 }

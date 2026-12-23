@@ -38,6 +38,9 @@ public class GroupEditorUI : Window
     // a group reset returns the window to the read-only state.
     private bool _wasEditing;
 
+    // Height measured by the inner listing last frame, used to size the scroll content.
+    private float _measuredContentHeight;
+
     // Index of a group pending deletion (set by confirm dialog callback).
     private int _pendingDeleteIndex = -1;
 
@@ -134,15 +137,19 @@ public class GroupEditorUI : Window
 
         GUI.color = Color.white;
 
-        // Scroll view - inner rect sized from data model to avoid feedback loops
+        // Scroll view - inner rect sized from the estimate but never below the height
+        // actually measured last frame (the estimate can undercount row spacing), so
+        // content stays reachable instead of wrapping into an off-screen column.
         float scrollOutH = Mathf.Max(60f, inRect.height - ui.CurHeight - 8f);
         Rect scrollOutRect = ui.GetRect(scrollOutH);
-        float contentH = CalcTotalContentHeight(displayGroups) + 20f; // 20f safety margin
+        float contentH = Mathf.Max(CalcTotalContentHeight(displayGroups) + 20f, _measuredContentHeight + 20f);
         Rect scrollViewRect = new(0f, 0f, scrollOutRect.width - 16f, Mathf.Max(contentH, scrollOutH));
 
         Widgets.BeginScrollView(scrollOutRect, ref _scrollPos, scrollViewRect);
         Listing_Standard inner = new();
-        inner.Begin(scrollViewRect);
+        // Unconstrained layout height prevents Listing_Standard from wrapping into a
+        // second column when the content exceeds scrollViewRect.height.
+        inner.Begin(new Rect(0f, 0f, scrollViewRect.width, 1000000f));
 
         if (displayGroups == null || displayGroups.Count == 0)
         {
@@ -162,6 +169,7 @@ public class GroupEditorUI : Window
             DrawGroupList(inner, displayGroups, isReadOnly);
         }
 
+        _measuredContentHeight = inner.CurHeight;
         inner.End();
         Widgets.EndScrollView();
 

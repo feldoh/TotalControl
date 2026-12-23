@@ -202,12 +202,12 @@ public class ApparelTab : EditTab
         if (item is not { MadeFromStuff: true })
             return null;
 
-        // Mirror generation-time resolution (DefCache.BuildBlacklistCaches): the per-kind list wins,
-        // otherwise the faction's global edit's list applies - so the warning must honour the global
-        // rule too, or it would miss required items the global material rule will actually skip.
+        // Mirror generation-time resolution (DefCache.BuildBlacklistCaches) exactly: the
+        // per-kind list wins when non-null (even when empty!), otherwise the faction's
+        // global edit's list applies. An empty/unresolved list means "no restriction".
         List<DefRef<ThingDef>> rule = Current.ApparelMaterials;
         bool blocklist = Current.ApparelMaterialsBlocklist;
-        if ((rule == null || rule.Count == 0) && !Current.IsGlobal)
+        if (rule == null && !Current.IsGlobal)
         {
             PawnKindEdit global = Find.WindowStack.WindowOfType<FactionEditUI>()?.Current?.GetGlobalEditor();
             if (global != null)
@@ -217,7 +217,9 @@ public class ApparelTab : EditTab
             }
         }
 
-        if (rule == null || rule.Count == 0)
+        // No rule, or no currently resolved defs (unresolved entries don't constrain
+        // generation until their mod returns) - nothing to warn about.
+        if (rule == null || !rule.Any(r => r.HasValue))
             return null;
 
         foreach (ThingDef stuff in GenStuff.AllowedStuffsFor(item))

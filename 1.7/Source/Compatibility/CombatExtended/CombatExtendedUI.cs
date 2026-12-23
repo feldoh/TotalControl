@@ -186,13 +186,17 @@ public static class CombatExtendedUI
         if (hasOverride)
         {
             int val = data.MinAmmoCount.Value;
-            string buf = val.ToString();
+            // Persistent buffer: rebuilding it from the parsed value each draw would
+            // discard intermediate input (e.g. an empty field while retyping).
+            string buf = GetBuf("minAmmoCount") ?? val.ToString();
             Widgets.TextFieldNumeric(fieldRect.LeftPart(0.45f), ref val, ref buf, 0, 9999);
+            SetBuf("minAmmoCount", buf);
             data.MinAmmoCount = val;
 
             if (Widgets.ButtonText(fieldRect.RightPart(0.38f), "FactionLoadout_Clear".Translate()))
             {
                 data.MinAmmoCount = null;
+                _textBufs.Remove("minAmmoCount");
             }
         }
         else
@@ -204,6 +208,7 @@ public static class CombatExtendedUI
             if (Widgets.ButtonText(fieldRect.RightPart(0.4f), "FactionLoadout_Override".Translate()))
             {
                 data.MinAmmoCount = defVal > 0 ? defVal : 1;
+                _textBufs.Remove("minAmmoCount"); // re-initialize from the new override value
             }
         }
     }

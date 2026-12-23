@@ -168,8 +168,9 @@ public class GiddyUpFactionDialog : Window
 
         if (value != null)
         {
-            if (buffer == null || !int.TryParse(buffer, out int parsed) || parsed != value.Value)
-                buffer = value.Value.ToString();
+            // Initialize once and keep intermediate (unparseable) text: resetting on
+            // every failed parse makes it impossible to clear and retype the number.
+            buffer ??= value.Value.ToString();
 
             int val = value.Value;
             Rect inputRect = new(fieldRect.x, fieldRect.y, fieldRect.width - BtnW - 4f, fieldRect.height);
@@ -184,6 +185,7 @@ public class GiddyUpFactionDialog : Window
         }
         else
         {
+            buffer = null; // override cleared: next activation re-initializes the buffer
             Rect defaultLabelRect = new(fieldRect.x, fieldRect.y, fieldRect.width - BtnW - 4f, fieldRect.height);
             Rect overrideBtnRect = new(fieldRect.xMax - BtnW, fieldRect.y, BtnW, fieldRect.height);
             string defaultLabel = defValue != null ? "GU_WeightDefault_Known".Translate(defValue.Value).ToString() : "GU_WeightDefault".Translate().ToString();
