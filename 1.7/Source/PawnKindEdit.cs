@@ -106,7 +106,36 @@ public class PawnKindEdit : IExposable
     public FactionEdit ParentEdit => Preset.LoadedPresets.SelectMany(preset => preset.factionChanges).FirstOrDefault(change => change.KindEdits.Contains(this));
 
     [NoCopy]
-    public PawnKindDef Def;
+    private PawnKindDef def;
+
+    [NoCopy]
+    private bool defResolveFailed;
+
+    /// <summary>
+    /// Lossless storage for <see cref="Def"/>'s defName (the edit's only pawnkind
+    /// identity): a temporarily disabled mod must not erase it on the next save.
+    /// </summary>
+    [NoCopy]
+    public string DefName;
+
+    public PawnKindDef Def
+    {
+        get
+        {
+            if (def == null && !defResolveFailed && DefName != null)
+            {
+                def = DefDatabase<PawnKindDef>.GetNamedSilentFail(DefName);
+                defResolveFailed = def == null;
+            }
+            return def;
+        }
+        set
+        {
+            def = value;
+            defResolveFailed = false;
+            DefName = value?.defName;
+        }
+    }
 
     [NoCopy]
     public bool IsGlobal = false;
@@ -260,7 +289,34 @@ public class PawnKindEdit : IExposable
 
     public void ExposeData()
     {
-        Scribe_Defs.Look(ref Def, "def");
+        if (def != null)
+            DefName = def.defName;
+
+        // Capture the legacy <def> text before Scribe_Defs.Look consumes it.
+        string legacyDefText = null;
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+            legacyDefText = Scribe.loader.curXmlParent?["def"]?.InnerText?.Trim();
+
+        Scribe_Values.Look(ref DefName, "defName", null, true);
+
+        PawnKindDef loadedDef = def;
+        Scribe_Defs.Look(ref loadedDef, "def");
+        def = loadedDef;
+        defResolveFailed = def == null && DefName != null;
+
+        if (def != null)
+        {
+            DefName = def.defName;
+        }
+        else if (DefName == null && !string.IsNullOrEmpty(legacyDefText))
+        {
+            DefName = legacyDefText;
+            defResolveFailed = true;
+        }
+
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            defResolveFailed = false;
+
         Scribe_Defs.Look(ref ReplaceWith, "replaceWith");
         Scribe_Values.Look(ref RemoveFixedInventory, "removeFixedInventory");
         Scribe_Values.Look(ref ForceNaked, "forceNaked");
