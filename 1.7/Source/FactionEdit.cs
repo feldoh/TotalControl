@@ -334,6 +334,15 @@ public class FactionEdit : IExposable
         ActiveFactionEdits.Clear();
     }
 
+    /// <summary>Drops kind replacements registered for <paramref name="faction"/> (preview cleanup).</summary>
+    public static void RemoveReplacementsFor(FactionDef faction)
+    {
+        if (faction == null)
+            return;
+        foreach ((FactionDef, PawnKindDef) key in factionSpecificPawnKindReplacements.Keys.Where(k => k.Item1 == faction).ToList())
+            factionSpecificPawnKindReplacements.Remove(key);
+    }
+
     public static FactionDef TryGetOriginal(string factionDefName)
     {
         if (factionDefName == null)

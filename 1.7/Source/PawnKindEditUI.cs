@@ -62,6 +62,14 @@ public class PawnKindEditUI : Window
 
         Text.Font = GameFont.Small;
 
+        // Def is null but DefName preserved when the pawnkind's mod is disabled:
+        // tabs would dereference the missing def, so show a message instead.
+        if (Current.Def == null)
+        {
+            Widgets.Label(inRect, "FactionLoadout_MissingPawnKind".Translate(Current.DefName ?? "?"));
+            return;
+        }
+
         if (tabs == null)
             BuildTabs();
 

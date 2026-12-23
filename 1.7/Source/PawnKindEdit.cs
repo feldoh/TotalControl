@@ -86,6 +86,21 @@ public class PawnKindEdit : IExposable
         replacementToOriginal.Clear();
     }
 
+    /// <summary>Snapshot of all registered kind identities (for preview cleanup).</summary>
+    public static HashSet<PawnKindDef> SnapshotRegistrations() => [.. activeEdits.Keys, .. replacementToOriginal.Keys];
+
+    /// <summary>
+    /// Removes registrations added since <paramref name="snapshot"/> was taken. Used to
+    /// discard preview-only clones without touching gameplay registrations.
+    /// </summary>
+    public static void RemoveRegistrationsAfter(HashSet<PawnKindDef> snapshot)
+    {
+        foreach (PawnKindDef key in activeEdits.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            activeEdits.Remove(key);
+        foreach (PawnKindDef key in replacementToOriginal.Keys.Where(k => !snapshot.Contains(k)).ToList())
+            replacementToOriginal.Remove(key);
+    }
+
     public static void AddActiveEdit(PawnKindDef def, PawnKindEdit edit)
     {
         if (def == null || edit == null)

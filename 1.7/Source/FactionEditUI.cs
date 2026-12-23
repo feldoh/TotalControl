@@ -69,8 +69,21 @@ public class FactionEditUI : Window
         Find.WindowStack.WindowOfType<PawnKindEditUI>()?.Close();
     }
 
+    private HashSet<PawnKindDef> _previewRegistrations = [];
+
     private void DestroyPawns()
     {
+        // Drop the preview's static registrations (cloned kinds + faction replacements)
+        // so repeated regenerations don't retain unused clones forever. Only entries
+        // added after the snapshot are removed - gameplay registrations are untouched.
+        if (_previewRegistrations.Count > 0)
+        {
+            PawnKindEdit.RemoveRegistrationsAfter(_previewRegistrations);
+            _previewRegistrations = [];
+        }
+        if (clonedFac != null)
+            FactionEdit.RemoveReplacementsFor(clonedFac);
+
         foreach (Pawn pawn in pawns)
         {
             if (pawn == null)
@@ -358,7 +371,12 @@ public class FactionEditUI : Window
                 rect.x += 22f;
             }
 
-            Widgets.Label(rect, $"<b>{(edit.IsGlobal ? $"<color=cyan>{"FactionLoadout_GlobalLabel".Translate()}</color>" : edit.Def.LabelCap.ToString())}</b>");
+            // Def may be null while DefName is preserved (pawnkind's mod disabled).
+            string editLabel =
+                edit.IsGlobal ? $"<color=cyan>{"FactionLoadout_GlobalLabel".Translate()}</color>"
+                : edit.Def != null ? edit.Def.LabelCap.ToString()
+                : $"<color=grey>{edit.DefName ?? "?"} ({"FactionLoadout_Missing".Translate()})</color>";
+            Widgets.Label(rect, $"<b>{editLabel}</b>");
         }
 
         foreach (PawnKindEdit item in bin)
@@ -550,6 +568,11 @@ public class FactionEditUI : Window
                 framesSinceF = 0;
             _previewFailed = false;
 
+            // Clean up the previous preview (pawns and its static registrations) BEFORE
+            // this one registers new clones, so the snapshot below only covers the new run.
+            DestroyPawns();
+            _previewRegistrations = PawnKindEdit.SnapshotRegistrations();
+
             FactionDef toClone = FactionEdit.TryGetOriginal(Current.Faction.DefName) ?? Current.Faction.Def;
             clonedFac = CloningUtility.Clone(toClone);
             clonedFac.defName = Current.Faction.Def.defName;
@@ -557,7 +580,6 @@ public class FactionEditUI : Window
             clonedFac.fixedName = $"TEMP FACTION CLONE ({clonedFac.defName})";
 
             Current.Apply(clonedFac, false);
-            DestroyPawns();
 
             Faction faction = new()
             {
