@@ -330,6 +330,8 @@ namespace FactionLoadout.Util
 
             var fields = new List<FieldInfo>();
             var seen = new HashSet<string>();
+            // Walk the whole hierarchy through Def: stopping at PawnKindDef would lose
+            // inherited Def metadata (defName, label, ...) and null-key replacement maps.
             for (Type cur = type; cur != null && cur != typeof(object); cur = cur.BaseType)
             {
                 foreach (FieldInfo field in cur.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
@@ -337,8 +339,6 @@ namespace FactionLoadout.Util
                     if (seen.Add(field.DeclaringType.FullName + ":" + field.Name))
                         fields.Add(field);
                 }
-                if (cur == typeof(PawnKindDef))
-                    break;
             }
             kindCloneFields[type] = fields;
             return fields;

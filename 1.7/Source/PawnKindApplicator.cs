@@ -165,6 +165,9 @@ public static class PawnKindApplicator
             }
         }
 
+        // XenotypeTab edits only the name-based chances; re-resolve before applying so
+        // regenerated previews use current rates (the resolved cache dates from load).
+        edit.MaterializeForcedXenotypeChances();
         if (ModsConfig.BiotechActive && def.RaceProps.Humanlike && edit.ForceSpecificXenos && (edit.ForcedXenotypeChanceDefs?.Count ?? 0) >= 1)
         {
             def.useFactionXenotypes = false;

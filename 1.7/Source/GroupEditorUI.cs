@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using FactionLoadout.UISupport;
 using FactionLoadout.UISupport.DrawSupport;
 using RimWorld;
 using UnityEngine;
@@ -341,7 +342,8 @@ public class GroupEditorUI : Window
                 () =>
                 {
                     EnsureGroupKinds();
-                    FloatMenuUtility.MakeMenu(_allGroupKinds, gk => $"{gk.label} ({gk.defName})", gk => () => group.KindDefName = gk.defName);
+                    var items = CustomFloatMenu.MakeItems(_allGroupKinds, gk => new MenuItemText(gk, $"{gk.label} ({gk.defName})"));
+                    CustomFloatMenu.Open(items, raw => group.KindDefName = raw.GetPayload<PawnGroupKindDef>().defName);
                 }
             );
         }
@@ -479,17 +481,17 @@ public class GroupEditorUI : Window
     private void OpenAddGroupMenu()
     {
         EnsureGroupKinds();
-        FloatMenuUtility.MakeMenu(
-            _allGroupKinds,
-            gk => $"{gk.label} ({gk.defName})",
-            gk =>
-                () =>
-                {
-                    List<PawnGroupMakerEdit> groups = _edit.GetOrInitPawnGroupMakerEdits();
-                    PawnGroupMakerEdit newGroup = new() { IsUserAdded = true, KindDefName = gk.defName };
-                    groups.Add(newGroup);
-                    _expanded.Add(groups.Count - 1);
-                }
+        var items = CustomFloatMenu.MakeItems(_allGroupKinds, gk => new MenuItemText(gk, $"{gk.label} ({gk.defName})"));
+        CustomFloatMenu.Open(
+            items,
+            raw =>
+            {
+                PawnGroupKindDef gk = raw.GetPayload<PawnGroupKindDef>();
+                List<PawnGroupMakerEdit> groups = _edit.GetOrInitPawnGroupMakerEdits();
+                PawnGroupMakerEdit newGroup = new() { IsUserAdded = true, KindDefName = gk.defName };
+                groups.Add(newGroup);
+                _expanded.Add(groups.Count - 1);
+            }
         );
     }
 
@@ -500,25 +502,25 @@ public class GroupEditorUI : Window
         EnsureRaidStrategies();
         group.DisallowedStrategyDefNames ??= [];
 
-        List<FloatMenuOption> options = [];
-        options.AddRange(
-            from strat in _allRaidStrategies
-            let current = @group.DisallowedStrategyDefNames.Contains(strat.defName)
-            let mark = current ? "✓ " : "   "
-            let stratDef = strat.defName
-            select new FloatMenuOption(
-                $"{mark}{strat.label ?? strat.defName}",
-                () =>
-                {
-                    if (@group.DisallowedStrategyDefNames.Contains(stratDef))
-                        @group.DisallowedStrategyDefNames.Remove(stratDef);
-                    else
-                        @group.DisallowedStrategyDefNames.Add(stratDef);
-                }
-            )
+        var items = CustomFloatMenu.MakeItems(
+            _allRaidStrategies,
+            strat =>
+            {
+                string mark = group.DisallowedStrategyDefNames.Contains(strat.defName) ? "✓ " : "   ";
+                return new MenuItemText(strat, $"{mark}{strat.label ?? strat.defName}");
+            }
         );
-
-        Find.WindowStack.Add(new FloatMenu(options));
+        CustomFloatMenu.Open(
+            items,
+            raw =>
+            {
+                string stratDef = raw.GetPayload<RaidStrategyDef>().defName;
+                if (group.DisallowedStrategyDefNames.Contains(stratDef))
+                    group.DisallowedStrategyDefNames.Remove(stratDef);
+                else
+                    group.DisallowedStrategyDefNames.Add(stratDef);
+            }
+        );
     }
 
     // --- Reset confirm ---

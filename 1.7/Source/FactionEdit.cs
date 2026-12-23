@@ -476,6 +476,10 @@ public class FactionEdit : IExposable
         if (BasicMemberKind is { HasValue: true })
             def.basicMemberKind = BasicMemberKind.Def;
 
+        // Refresh resolved xenotype rates from the name-based dict (edited via
+        // Dialog_XenotypeEdit) so previews/regeneration never use stale entries.
+        MaterializeXenotypeChances(replace: true);
+
         IReadOnlyList<PawnKindDef> kinds = GetAllPawnKinds(def);
 
         foreach (PawnKindDef fkind in kinds)

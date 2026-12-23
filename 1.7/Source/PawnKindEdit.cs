@@ -226,6 +226,23 @@ public class PawnKindEdit : IExposable
         }
     }
 
+    /// <summary>
+    /// Rebuilds the resolved <see cref="ForcedXenotypeChanceDefs"/> from the name-based
+    /// <see cref="ForcedXenotypeChances"/> (the editor updates only the latter).
+    /// Called on PostLoadInit and again before applying, so regenerated previews never
+    /// use stale rates or miss a newly enabled override.
+    /// </summary>
+    public void MaterializeForcedXenotypeChances()
+    {
+        // A missing <forcedXenotypeChances> node leaves the dict null (hand-edited or
+        // third-party-generated preset XML) — restore the field's default instead of NREing.
+        ForcedXenotypeChances ??= new Dictionary<string, float>();
+        ForcedXenotypeChanceDefs = ForcedXenotypeChances
+            .Select(kvp => (Def: DefDatabase<XenotypeDef>.GetNamedSilentFail(kvp.Key), Value: kvp.Value))
+            .Where(c => c.Def != null)
+            .ToDictionary(c => c.Def, c => c.Value);
+    }
+
     // ==================== Serialization ====================
 
     public void ExposeData()
@@ -290,15 +307,7 @@ public class PawnKindEdit : IExposable
         Scribe_Values.Look(ref AppearsRandomlyInCombatGroups, "appearsRandomlyInCombatGroups");
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
-        {
-            // A missing <forcedXenotypeChances> node leaves the dict null (hand-edited or
-            // third-party-generated preset XML) — restore the field's default instead of NREing.
-            ForcedXenotypeChances ??= new Dictionary<string, float>();
-            ForcedXenotypeChanceDefs = ForcedXenotypeChances
-                .Select(kvp => (Def: DefDatabase<XenotypeDef>.GetNamedSilentFail(kvp.Key), Value: kvp.Value))
-                .Where(c => c.Def != null)
-                .ToDictionary(c => c.Def, c => c.Value);
-        }
+            MaterializeForcedXenotypeChances();
 
         bool isFake = NameMaker == DefCache.FakeRulePack;
         if (isFake)
