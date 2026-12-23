@@ -35,7 +35,21 @@ public class InventoryTab : EditTab
         string overrideLabel = "FactionLoadout_OverrideYesNo".Translate(active ? "#81f542" : "#ff4d4d", active ? "Yes".Translate() : "No".Translate());
         if (Widgets.ButtonText(new Rect(rect.x, rect.y, 120, 32), overrideLabel))
         {
-            Current.Inventory = !active ? new InventoryOptionEdit(Current.Def.inventoryOptions) : null;
+            if (active)
+            {
+                Current.Inventory = null;
+            }
+            else
+            {
+                Current.Inventory = new InventoryOptionEdit(Current.Def.inventoryOptions);
+                // The passthrough below clears the root's item: keep a leaf root as a
+                // child so enabling the override doesn't erase the existing inventory.
+                if (Current.Def.inventoryOptions?.thingDef != null)
+                {
+                    InventoryOptionEdit original = Current.Inventory;
+                    Current.Inventory = new InventoryOptionEdit { SubOptionsTakeAll = [original] };
+                }
+            }
 
             active = !active;
         }

@@ -14,6 +14,7 @@ public class Dialog_ResetGroupsConfirm : Window
 {
     private readonly FactionEdit _edit;
     private List<string> _addedKindNames;
+    private Vector2 _namesScroll;
 
     public Dialog_ResetGroupsConfirm(FactionEdit edit)
     {
@@ -56,15 +57,33 @@ public class Dialog_ResetGroupsConfirm : Window
         ui.GapLine();
         ui.Label("FactionLoadout_GroupEditor_ResetConfirmBody".Translate());
 
+        // Buttons are pinned to the bottom; the names list gets the remaining space
+        // (in a scroll view) so a long list can never push the confirmation off-screen.
+        float footerHeight = 28f;
+        float contentBottom = inRect.yMax - footerHeight - 8f;
+
         if (_addedKindNames.Count > 0)
         {
             ui.Gap(6f);
             GUI.color = new Color(1f, 0.7f, 0.2f);
             ui.Label("FactionLoadout_GroupEditor_ResetConfirmOrphans".Translate(_addedKindNames.Count));
             GUI.color = Color.white;
+
+            float listTop = inRect.y + ui.CurHeight;
+            float noteHeight = Text.LineHeight + 4f;
+            Rect listArea = new(inRect.x, listTop, inRect.width, Mathf.Max(Text.LineHeight, contentBottom - listTop - noteHeight));
+            float lineH = Text.LineHeight;
+            Rect listContent = new(0f, 0f, listArea.width - 16f, _addedKindNames.Count * lineH + 4f);
+            Widgets.BeginScrollView(listArea, ref _namesScroll, listContent);
+            float y = 0f;
             foreach (string name in _addedKindNames)
-                ui.Label($"  · {name}");
-            ui.Gap(4f);
+            {
+                Widgets.Label(new Rect(0f, y, listContent.width, lineH), $"  · {name}");
+                y += lineH;
+            }
+            Widgets.EndScrollView();
+            ui.Gap(listArea.height + 2f);
+
             GUI.color = Color.grey;
             ui.Label("<i>" + "FactionLoadout_GroupEditor_ResetConfirmOrphanNote".Translate() + "</i>");
             GUI.color = Color.white;
@@ -72,7 +91,7 @@ public class Dialog_ResetGroupsConfirm : Window
 
         ui.GapLine();
 
-        Rect btnRow = ui.GetRect(28f);
+        Rect btnRow = new(inRect.x, inRect.yMax - footerHeight, inRect.width, footerHeight);
         if (Widgets.ButtonText(new Rect(btnRow.x, btnRow.y, 100f, 24f), "Cancel".Translate()))
             Close();
 
