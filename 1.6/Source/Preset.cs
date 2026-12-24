@@ -24,11 +24,41 @@ namespace FactionLoadout
                 {
                     var preset = new Preset();
                     IO.LoadFromFile(preset, file.FullName);
+                    preset.FilePath = file.FullName;
                     loadedPresets.Add(preset);
                 }
                 catch (Exception e)
                 {
                     ModCore.Error($"Failed to load preset from '{file.FullName}'", e);
+                }
+            }
+
+            // Scan the config folder root for Total Control data files that were placed
+            // outside of the standard 'TotalControlData' folder. This allows other tools
+            // (e.g. modlist/config distribution mods) to ship presets by simply copying
+            // the XML files into the config root, under any file name.
+            // Files are identified by their root element name, not their file name.
+            foreach (var file in IO.ListXmlFiles(GenFilePaths.ConfigFolderPath))
+            {
+                if (IO.GetXmlRootName(file.FullName) != IO.RootElementName)
+                    continue;
+
+                try
+                {
+                    var preset = new Preset();
+                    IO.LoadFromFile(preset, file.FullName);
+                    if (loadedPresets.Any(p => p.GUID == preset.GUID))
+                    {
+                        ModCore.Warn($"External preset '{preset.Name}' (GUID {preset.GUID}) from '{file.FullName}' conflicts with an already loaded preset - skipping.");
+                        continue;
+                    }
+                    preset.FilePath = file.FullName;
+                    loadedPresets.Add(preset);
+                    ModCore.Log($"Loaded external preset '{preset.Name}' from '{file.FullName}'.");
+                }
+                catch (Exception e)
+                {
+                    ModCore.Error($"Failed to load external preset from '{file.FullName}'", e);
                 }
             }
 
@@ -106,6 +136,7 @@ namespace FactionLoadout
                 copy.IsPackaged = false;
                 copy.PackagedFilePath = null;
                 copy.SourcePackageDef = null;
+                copy.FilePath = null;
                 copy.Name = source.Name + " " + "FactionLoadout_CopySuffix".Translate().ToString();
                 return copy;
             }
@@ -175,6 +206,11 @@ namespace FactionLoadout
         public string PackagedFilePath = null;
         public TCPresetPackageDef SourcePackageDef = null;
         public string PackagedModName => SourcePackageDef?.modContentPack?.Name ?? "Unknown mod";
+
+        // Runtime-only: the file this preset was loaded from, if known. Saves and deletes
+        // target this path so presets living outside the standard folder stay in place.
+        // Not serialized via ExposeData.
+        public string FilePath = null;
 
         public string GUID
         {
@@ -368,16 +404,17 @@ namespace FactionLoadout
             }
             EnsureGUID();
 
-            string fileName = $"{guid}.xml";
-            string path = Path.Combine(IO.SaveDataPath, fileName);
+            // Presets loaded from a known file are saved back to that same file,
+            // even if it lives outside the standard TotalControlData folder.
+            string path = FilePath ?? Path.Combine(IO.SaveDataPath, $"{guid}.xml");
+            FilePath = path;
 
             IO.SaveToFile(this, path);
         }
 
         public bool DeleteFile()
         {
-            string fileName = $"{guid}.xml";
-            string path = Path.Combine(IO.SaveDataPath, fileName);
+            string path = FilePath ?? Path.Combine(IO.SaveDataPath, $"{guid}.xml");
 
             return IO.DeleteFile(path);
         }
